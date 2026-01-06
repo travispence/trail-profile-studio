@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GPX Elevation Profile + Pattern Underlay</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="pill"><b>GPX</b> profile + <b>pattern</b> underlay (clipped)</div>
+
+      <section class="card">
+        <h3>GPX Input</h3>
+        <div class="control">
+          <label>Upload GPX</label>
+          <input id="gpxFile" type="file" accept=".gpx" />
+          <div id="gpxErr" class="err" style="display:none"></div>
+          <div class="kpis" id="kpis" style="display:none">
+            <div class="kpi">Distance: <b id="kpiDist"></b></div>
+            <div class="kpi">Min: <b id="kpiMin"></b></div>
+            <div class="kpi">Max: <b id="kpiMax"></b></div>
+            <div class="kpi">Pts: <b id="kpiPts"></b></div>
+          </div>
+          <div class="hint">Tip: GPX needs elevation (<code>&lt;ele&gt;</code>) to render.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Profile Geometry</h3>
+        <div class="grid2">
+          <div class="control">
+            <label>Width</label>
+            <input id="w" type="number" min="320" step="10" value="1080" />
+          </div>
+          <div class="control">
+            <label>Height</label>
+            <input id="h" type="number" min="200" step="10" value="260" />
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="control">
+            <label>Padding</label>
+            <input id="pad" type="number" min="0" step="1" value="28" />
+          </div>
+          <div class="control">
+            <label>Gridlines</label>
+            <div class="toggle">
+              <input id="grid" type="checkbox" checked />
+              <label for="grid" style="margin:0">Show grid</label>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="control">
+            <label>Smooth</label>
+            <div class="toggle">
+              <input id="smooth" type="checkbox" checked />
+              <label for="smooth" style="margin:0">Enable smoothing</label>
+            </div>
+          </div>
+          <div class="control">
+            <label>Smooth window</label>
+            <input id="smoothWin" type="number" min="1" step="1" value="7" />
+          </div>
+        </div>
+        <div class="control">
+          <label>Downsample (max points)</label>
+          <input id="maxPts" type="number" min="200" step="50" value="1600" />
+          <div class="hint">Caps points before rendering to keep SVG fast.</div>
+        </div>
+        <div class="control">
+          <label>Stats box</label>
+          <div class="toggle">
+            <input id="statsBox" type="checkbox" checked />
+            <label for="statsBox" style="margin:0">Show stats under profile</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Profile Style</h3>
+        <div class="grid2">
+          <div class="control">
+            <label>Style</label>
+            <select id="style">
+              <option value="solid">Solid Fill</option>
+              <option value="gradient">Gradient Fill</option>
+              <option value="transparent">Transparent</option>
+              <option value="shaded">Shaded Relief</option>
+            </select>
+          </div>
+          <div class="control">
+            <label>Palette</label>
+            <select id="palette">
+              <option value="alpine">alpine</option>
+              <option value="desert">desert</option>
+              <option value="volcanic">volcanic</option>
+              <option value="night">night</option>
+              <option value="pastel">pastel</option>
+            </select>
+          </div>
+        </div>
+        <div class="control">
+          <label>Profile opacity</label>
+          <div class="inline2">
+            <input id="profileOpacity" type="range" min="0" max="3" step="0.05" value="1" />
+            <input id="profileOpacityNum" type="number" min="0" max="3" step="0.05" value="1" />
+          </div>
+        </div>
+
+        <div id="shadedBox" style="display:none">
+          <div class="hr"></div>
+          <div class="grid2">
+            <div class="control">
+              <label>Light angle (°)</label>
+              <input id="lightAngle" type="number" min="0" max="360" step="1" value="315" />
+            </div>
+            <div class="control">
+              <label>Exaggeration</label>
+              <input id="exag" type="number" min="1" max="10" step="0.5" value="3" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="control">
+              <label>Base brightness (0–100)</label>
+              <input id="baseBright" type="number" min="0" max="100" step="1" value="60" />
+            </div>
+            <div class="control">
+              <label>Animate light</label>
+              <div class="toggle">
+                <input id="animLight" type="checkbox" />
+                <label for="animLight" style="margin:0">Rotate light</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Pattern Underlay</h3>
+
+        <div class="grid2">
+          <div class="control">
+            <label>Enable</label>
+            <div class="toggle">
+              <input id="underlayOn" type="checkbox" checked />
+              <label for="underlayOn" style="margin:0">Show underlay</label>
+            </div>
+          </div>
+          <div class="control">
+            <label>Opacity</label>
+            <input id="underlayOpacity" type="number" min="0" max="1" step="0.05" value="1" />
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="control">
+            <label>Underlay position</label>
+            <select id="underlayPos">
+              <option value="behind">Behind fill</option>
+              <option value="between">Between fill & stroke</option>
+              <option value="above">Above everything</option>
+            </select>
+          </div>
+          <div class="control">
+            <label>Blend mode</label>
+            <select id="underlayBlend">
+              <option value="normal">normal</option>
+              <option value="multiply" selected>multiply</option>
+              <option value="screen">screen</option>
+              <option value="overlay">overlay</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="control">
+            <label>Sync colors to palette</label>
+            <select id="paletteSync">
+              <option value="off">Off</option>
+              <option value="tint" selected>On (tint)</option>
+              <option value="mono">On (mono)</option>
+            </select>
+          </div>
+          <div class="control">
+            <label>Auto manage busy combos</label>
+            <div class="toggle">
+              <input id="autoBusy" type="checkbox" checked />
+              <label for="autoBusy" style="margin:0">Auto adjust</label>
+            </div>
+          </div>
+        </div>
+        <div class="control">
+          <label>Force opaque patterns</label>
+          <div class="toggle">
+            <input id="underlayOpaque" type="checkbox" />
+            <label for="underlayOpaque" style="margin:0">Normalize opacity to 1</label>
+          </div>
+        </div>
+        <div id="autoNote" class="hint" style="display:none"></div>
+
+        <div class="control">
+          <label>Pattern</label>
+          <select id="patternKey"></select>
+        </div>
+
+        <div class="grid2">
+          <div class="control">
+            <label>Angle (°)</label>
+            <input id="angle" type="number" min="0" max="180" step="1" value="25" />
+          </div>
+          <div class="control">
+            <label>Directional Mode</label>
+            <select id="dirMode">
+              <option value="lean">Lean</option>
+              <option value="anchor">Anchor</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="patternControls"></div>
+
+        <div class="hr"></div>
+        <div class="pill small"><b>Modulation</b></div>
+
+        <div class="grid2">
+          <div class="control">
+            <label>Opacity by elevation</label>
+            <select id="modOpacityMode">
+              <option value="none">None</option>
+              <option value="lowhigh" selected>Fade low → high</option>
+              <option value="highlow">Fade high → low</option>
+            </select>
+          </div>
+          <div class="control">
+            <label>Strength</label>
+            <input id="modOpacityStrength" type="number" min="0" max="1" step="0.05" value="0.5" />
+          </div>
+        </div>
+        <div class="control">
+          <label>Curve</label>
+          <select id="modOpacityCurve">
+            <option value="linear">linear</option>
+            <option value="ease-in">ease-in</option>
+            <option value="ease-out" selected>ease-out</option>
+          </select>
+        </div>
+
+        <div class="grid2">
+          <div class="control">
+            <label>Density by steepness</label>
+            <select id="modDensityMode">
+              <option value="none">None</option>
+              <option value="denser" selected>Steeper = denser</option>
+              <option value="sparser">Steeper = sparser</option>
+            </select>
+          </div>
+          <div class="control">
+            <label>Strength</label>
+            <input id="modDensityStrength" type="number" min="0" max="1" step="0.05" value="0.35" />
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="control">
+            <label>Warp along slope</label>
+            <select id="modWarpMode">
+              <option value="none">None</option>
+              <option value="follow">Follow slope</option>
+            </select>
+          </div>
+          <div class="control">
+            <label>Strength</label>
+            <input id="modWarpStrength" type="number" min="0" max="1" step="0.05" value="0" />
+          </div>
+        </div>
+        <div class="control">
+          <label>Warp quality (strips)</label>
+          <input id="modWarpQuality" type="number" min="40" max="200" step="10" value="90" />
+        </div>
+
+        <div class="btns">
+          <button id="regen" class="primary">Regenerate</button>
+          <button id="resetParams">Reset Params</button>
+          <button id="resetKeepAngle">Reset Pattern, Keep Angle/Mode</button>
+        </div>
+
+        <div class="hint">Patterns are generated exactly as in your prototypes and clipped to the profile area.</div>
+      </section>
+
+      <section class="card">
+        <h3>Topographic Art Direction</h3>
+        <div class="control">
+          <label>Auto map</label>
+          <div class="toggle">
+            <input id="autoMap" type="checkbox" checked />
+            <label for="autoMap" style="margin:0">Apply to profile + pattern</label>
+          </div>
+        </div>
+        <div class="control">
+          <label>Intensity</label>
+          <div class="inline2">
+            <input id="topoIntensity" type="range" min="0" max="1" step="0.01" value="0.6" />
+            <input id="topoIntensityNum" type="number" min="0" max="1" step="0.01" value="0.6" />
+          </div>
+        </div>
+        <div class="control">
+          <label>Line weight</label>
+          <div class="inline2">
+            <input id="topoLineWeight" type="range" min="0" max="1" step="0.01" value="0.5" />
+            <input id="topoLineWeightNum" type="number" min="0" max="1" step="0.01" value="0.5" />
+          </div>
+        </div>
+        <div class="control">
+          <label>Organic</label>
+          <div class="inline2">
+            <input id="topoOrganic" type="range" min="0" max="1" step="0.01" value="0.45" />
+            <input id="topoOrganicNum" type="number" min="0" max="1" step="0.01" value="0.45" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Boundary Treatment</h3>
+        <div class="control">
+          <label>Mode</label>
+          <select id="boundaryMode">
+            <option value="none">None</option>
+            <option value="feather" selected>Feather edge</option>
+            <option value="rim">Rim highlight</option>
+            <option value="shadow">Shadow rim</option>
+          </select>
+        </div>
+        <div class="grid2">
+          <div class="control">
+            <label>Amount (px)</label>
+            <input id="boundaryAmount" type="number" min="0" max="24" step="1" value="10" />
+          </div>
+          <div class="control">
+            <label>Strength</label>
+            <input id="boundaryStrength" type="number" min="0" max="1" step="0.05" value="0.7" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Export</h3>
+        <div class="grid2">
+          <div class="control">
+            <label>PNG Mode</label>
+            <select id="pngMode">
+              <option value="composed">Composed PNG</option>
+              <option value="transparent">Transparent PNG</option>
+            </select>
+          </div>
+          <div class="control">
+            <label>PNG Scale</label>
+            <input id="pngScale" type="number" min="1" max="6" step="0.5" value="2" />
+          </div>
+        </div>
+        <div class="control">
+          <label>PNG Background Color</label>
+          <input id="pngBg" type="color" value="#0b1020" />
+        </div>
+        <div class="btns">
+          <button id="copySvg" class="primary">Copy SVG</button>
+          <button id="dlSvg">Download SVG</button>
+          <button id="dlPng" class="primary">Download PNG</button>
+        </div>
+        <div class="hint">PNG export renders the composed SVG to a canvas. Background color applies to composed mode.</div>
+      </section>
+
+      <section class="card">
+        <h3>Debug</h3>
+        <div class="btns">
+          <button id="toggleDbg">Toggle SVG source</button>
+        </div>
+        <div id="dbgWrap" style="display:none; margin-top:10px">
+          <pre id="dbg"></pre>
+        </div>
+      </section>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <div class="title">Elevation Profile + Pattern Underlay</div>
+          <div class="subtitle">Upload a GPX → render profile → clip pattern under the curve</div>
+        </div>
+        <div class="pill small">Preview is responsive (no overflow) — exports use exact pixel dimensions</div>
+      </div>
+
+      <div class="previewWrap">
+        <div class="previewCard">
+          <div id="svgHost"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
