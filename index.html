@@ -3,96 +3,167 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>GPX Elevation Profile + Pattern Underlay</title>
+  <title data-i18n="app.title">GPX Elevation Profile + Pattern Underlay</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="app">
     <aside class="sidebar">
-      <div class="pill"><b>GPX</b> profile + <b>pattern</b> underlay (clipped)</div>
+      <div class="pill" data-i18n-html="pill.gpxPattern"><b>GPX</b> profile + <b>pattern</b> underlay (clipped)</div>
 
       <section class="card">
-        <h3>GPX Input</h3>
+        <h3 data-i18n="section.language">Language</h3>
         <div class="control">
-          <label>Upload GPX</label>
-          <input id="gpxFile" type="file" accept=".gpx" />
-          <div id="gpxErr" class="err" style="display:none"></div>
-          <div class="kpis" id="kpis" style="display:none">
-            <div class="kpi">Distance: <b id="kpiDist"></b></div>
-            <div class="kpi">Min: <b id="kpiMin"></b></div>
-            <div class="kpi">Max: <b id="kpiMax"></b></div>
-            <div class="kpi">Pts: <b id="kpiPts"></b></div>
-          </div>
-          <div class="hint">Tip: GPX needs elevation (<code>&lt;ele&gt;</code>) to render.</div>
+          <label data-i18n="label.language">Language</label>
+          <select id="lang">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+          </select>
         </div>
       </section>
 
       <section class="card">
-        <h3>Profile Geometry</h3>
+        <h3 data-i18n="section.gpxInput">GPX Input</h3>
+        <div class="control">
+          <label data-i18n="label.uploadGpx">Upload GPX</label>
+          <input id="gpxFile" type="file" accept=".gpx" />
+          <div id="gpxErr" class="err" style="display:none"></div>
+          <div class="kpis" id="kpis" style="display:none">
+            <div class="kpi"><span data-i18n="kpi.distance">Distance</span>: <b id="kpiDist"></b></div>
+            <div class="kpi"><span data-i18n="kpi.min">Min</span>: <b id="kpiMin"></b></div>
+            <div class="kpi"><span data-i18n="kpi.max">Max</span>: <b id="kpiMax"></b></div>
+            <div class="kpi"><span data-i18n="kpi.pts">Pts</span>: <b id="kpiPts"></b></div>
+          </div>
+          <div class="hint" data-i18n-html="hint.gpxElevation">Tip: GPX needs elevation (<code>&lt;ele&gt;</code>) to render.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 data-i18n="section.profileGeometry">Profile Geometry</h3>
         <div class="grid2">
           <div class="control">
-            <label>Width</label>
+            <label class="has-tip" data-i18n="label.width" data-i18n-tip="tip.width">Width</label>
             <input id="w" type="number" min="320" step="10" value="1080" />
           </div>
           <div class="control">
-            <label>Height</label>
+            <label class="has-tip" data-i18n="label.height" data-i18n-tip="tip.height">Height</label>
             <input id="h" type="number" min="200" step="10" value="260" />
           </div>
         </div>
+        <div class="control">
+          <label class="has-tip" data-i18n="label.exportPreset" data-i18n-tip="tip.exportPreset">Export preset</label>
+          <select id="sizePreset">
+            <option value="" data-i18n="preset.custom">Custom</option>
+            <option value="story-9x16" data-i18n="preset.storyFull">IG Story 9:16 (1080x1920)</option>
+            <option value="story-lower-third" data-i18n="preset.storyLowerThird">IG Story Lower Third (1080x640)</option>
+            <option value="story-upper-third" data-i18n="preset.storyUpperThird">IG Story Upper Third (1080x640)</option>
+            <option value="story-half" data-i18n="preset.storyHalf">IG Story Half (1080x960)</option>
+            <option value="story-photo-rem" data-i18n="preset.storyPhotoRem">IG Story 16:9 Photo Remainder (1080x1312)</option>
+            <option value="story-safe-lower-third" data-i18n="preset.storySafeLowerThird">IG Story Safe Lower Third (1080x473)</option>
+            <option value="story-safe-photo-rem" data-i18n="preset.storySafePhotoRem">IG Story Safe Photo Remainder (1080x812)</option>
+          </select>
+        </div>
         <div class="grid2">
           <div class="control">
-            <label>Padding</label>
+            <label class="has-tip" data-i18n="label.padding" data-i18n-tip="tip.padding">Padding</label>
             <input id="pad" type="number" min="0" step="1" value="28" />
           </div>
           <div class="control">
-            <label>Gridlines</label>
+            <label class="has-tip" data-i18n="label.gridlines" data-i18n-tip="tip.gridlines">Gridlines</label>
             <div class="toggle">
               <input id="grid" type="checkbox" checked />
-              <label for="grid" style="margin:0">Show grid</label>
+              <label for="grid" style="margin:0" data-i18n="label.showGrid">Show grid</label>
             </div>
           </div>
         </div>
         <div class="grid2">
           <div class="control">
-            <label>Smooth</label>
+            <label class="has-tip" data-i18n="label.smooth" data-i18n-tip="tip.smooth">Smooth</label>
             <div class="toggle">
               <input id="smooth" type="checkbox" checked />
-              <label for="smooth" style="margin:0">Enable smoothing</label>
+              <label for="smooth" style="margin:0" data-i18n="label.enableSmoothing">Enable smoothing</label>
             </div>
           </div>
           <div class="control">
-            <label>Smooth window</label>
+            <label class="has-tip" data-i18n="label.smoothWindow" data-i18n-tip="tip.smoothWindow">Smooth window</label>
             <input id="smoothWin" type="number" min="1" step="1" value="7" />
           </div>
         </div>
         <div class="control">
-          <label>Downsample (max points)</label>
+          <label class="has-tip" data-i18n="label.downsample" data-i18n-tip="tip.downsample">Downsample (max points)</label>
           <input id="maxPts" type="number" min="200" step="50" value="1600" />
-          <div class="hint">Caps points before rendering to keep SVG fast.</div>
+          <div class="hint" data-i18n="hint.downsample">Caps points before rendering to keep SVG fast.</div>
         </div>
         <div class="control">
-          <label>Stats box</label>
+          <label class="has-tip" data-i18n="label.statsBox" data-i18n-tip="tip.statsBox">Stats box</label>
           <div class="toggle">
             <input id="statsBox" type="checkbox" checked />
-            <label for="statsBox" style="margin:0">Show stats under profile</label>
+            <label for="statsBox" style="margin:0" data-i18n="label.showStats">Show stats under profile</label>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="control">
+            <label class="has-tip" data-i18n="label.statsLayout" data-i18n-tip="tip.statsLayout">Stats layout</label>
+            <select id="statsLayout">
+              <option value="summary" selected data-i18n="stats.layoutSummary">Summary strip</option>
+              <option value="stacked" data-i18n="stats.layoutStacked">Stacked groups</option>
+            </select>
+          </div>
+          <div class="control">
+            <label class="has-tip" data-i18n="label.statsGap" data-i18n-tip="tip.statsGap">Stats gap</label>
+            <input id="statsGap" type="number" min="0" max="40" step="1" value="10" />
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="control">
+            <label class="has-tip" data-i18n="label.statsPadX" data-i18n-tip="tip.statsPadX">Stats padding X</label>
+            <input id="statsPadX" type="number" min="4" max="40" step="1" value="18" />
+          </div>
+          <div class="control">
+            <label class="has-tip" data-i18n="label.statsPadY" data-i18n-tip="tip.statsPadY">Stats padding Y</label>
+            <input id="statsPadY" type="number" min="4" max="40" step="1" value="14" />
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="control">
+            <label class="has-tip" data-i18n="label.statsLabelSize" data-i18n-tip="tip.statsLabelSize">Stats label size</label>
+            <input id="statsLabelSize" type="number" min="8" max="20" step="1" value="12" />
+          </div>
+          <div class="control">
+            <label class="has-tip" data-i18n="label.statsSecondarySize" data-i18n-tip="tip.statsSecondarySize">Stats secondary size</label>
+            <input id="statsSecondarySize" type="number" min="12" max="22" step="1" value="16" />
+          </div>
+        </div>
+        <div class="control">
+          <label class="has-tip" data-i18n="label.statsPrimarySize" data-i18n-tip="tip.statsPrimarySize">Stats primary size</label>
+          <input id="statsPrimarySize" type="number" min="24" max="32" step="1" value="28" />
+        </div>
+        <div class="grid2">
+          <div class="control">
+            <label class="has-tip" data-i18n="label.statsColGap" data-i18n-tip="tip.statsColGap">Stats column gap</label>
+            <input id="statsColGap" type="number" min="0" max="40" step="1" value="18" />
+          </div>
+          <div class="control">
+            <label class="has-tip" data-i18n="label.statsRowGap" data-i18n-tip="tip.statsRowGap">Stats row gap</label>
+            <input id="statsRowGap" type="number" min="0" max="30" step="1" value="8" />
           </div>
         </div>
       </section>
 
       <section class="card">
-        <h3>Profile Style</h3>
+        <h3 data-i18n="section.profileStyle">Profile Style</h3>
         <div class="grid2">
           <div class="control">
-            <label>Style</label>
+            <label class="has-tip" data-i18n="label.style" data-i18n-tip="tip.style">Style</label>
             <select id="style">
-              <option value="solid">Solid Fill</option>
-              <option value="gradient">Gradient Fill</option>
-              <option value="transparent">Transparent</option>
-              <option value="shaded">Shaded Relief</option>
+              <option value="solid" data-i18n="style.solid">Solid Fill</option>
+              <option value="gradient" data-i18n="style.gradient">Gradient Fill</option>
+              <option value="transparent" data-i18n="style.transparent">Transparent</option>
+              <option value="shaded" data-i18n="style.shaded">Shaded Relief</option>
             </select>
           </div>
           <div class="control">
-            <label>Palette</label>
+            <label class="has-tip" data-i18n="label.palette" data-i18n-tip="tip.palette">Palette</label>
             <select id="palette">
               <option value="alpine">alpine</option>
               <option value="desert">desert</option>
@@ -103,7 +174,7 @@
           </div>
         </div>
         <div class="control">
-          <label>Profile opacity</label>
+          <label class="has-tip" data-i18n="label.profileOpacity" data-i18n-tip="tip.profileOpacity">Profile opacity</label>
           <div class="inline2">
             <input id="profileOpacity" type="range" min="0" max="3" step="0.05" value="1" />
             <input id="profileOpacityNum" type="number" min="0" max="3" step="0.05" value="1" />
@@ -113,59 +184,78 @@
         <div id="shadedBox" style="display:none">
           <div class="hr"></div>
           <div class="grid2">
-            <div class="control">
-              <label>Light angle (°)</label>
-              <input id="lightAngle" type="number" min="0" max="360" step="1" value="315" />
-            </div>
-            <div class="control">
-              <label>Exaggeration</label>
-              <input id="exag" type="number" min="1" max="10" step="0.5" value="3" />
+          <div class="control">
+            <label class="has-tip" data-i18n="label.lightAngle" data-i18n-tip="tip.lightAngle">Light angle (°)</label>
+            <input id="lightAngle" type="number" min="0" max="360" step="1" value="315" />
+          </div>
+          <div class="control">
+            <label class="has-tip" data-i18n="label.exaggeration" data-i18n-tip="tip.exaggeration">Exaggeration</label>
+            <input id="exag" type="number" min="1" max="10" step="0.5" value="3" />
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="control">
+            <label class="has-tip" data-i18n="label.baseBrightness" data-i18n-tip="tip.baseBrightness">Base brightness (0–100)</label>
+            <input id="baseBright" type="number" min="0" max="100" step="1" value="60" />
+          </div>
+          <div class="control">
+            <label class="has-tip" data-i18n="label.animateLight" data-i18n-tip="tip.animateLight">Animate light</label>
+            <div class="toggle">
+              <input id="animLight" type="checkbox" />
+              <label for="animLight" style="margin:0" data-i18n="label.rotateLight">Rotate light</label>
             </div>
           </div>
-          <div class="grid2">
-            <div class="control">
-              <label>Base brightness (0–100)</label>
-              <input id="baseBright" type="number" min="0" max="100" step="1" value="60" />
-            </div>
-            <div class="control">
-              <label>Animate light</label>
-              <div class="toggle">
-                <input id="animLight" type="checkbox" />
-                <label for="animLight" style="margin:0">Rotate light</label>
-              </div>
-            </div>
-          </div>
+        </div>
         </div>
       </section>
 
       <section class="card">
-        <h3>Pattern Underlay</h3>
+        <h3 data-i18n="section.header">Header</h3>
+        <div class="control">
+          <label class="has-tip" data-i18n="label.showHeader" data-i18n-tip="tip.showHeader">Show header</label>
+          <div class="toggle">
+            <input id="headerOn" type="checkbox" checked />
+            <label for="headerOn" style="margin:0" data-i18n="label.includeHeader">Include header</label>
+          </div>
+        </div>
+        <div class="control">
+          <label class="has-tip" data-i18n="label.headerTitle" data-i18n-tip="tip.headerTitle">Title</label>
+          <input id="headerTitle" type="text" value="" data-i18n-placeholder="placeholder.headerTitle" />
+        </div>
+        <div class="control">
+          <label class="has-tip" data-i18n="label.headerSubtitle" data-i18n-tip="tip.headerSubtitle">Subtitle</label>
+          <input id="headerSubtitle" type="text" value="" data-i18n-placeholder="placeholder.headerSubtitle" />
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 data-i18n="section.patternUnderlay">Pattern Underlay</h3>
 
         <div class="grid2">
           <div class="control">
-            <label>Enable</label>
+            <label class="has-tip" data-i18n="label.underlayEnable" data-i18n-tip="tip.underlayEnable">Enable</label>
             <div class="toggle">
               <input id="underlayOn" type="checkbox" checked />
-              <label for="underlayOn" style="margin:0">Show underlay</label>
+              <label for="underlayOn" style="margin:0" data-i18n="label.showUnderlay">Show underlay</label>
             </div>
           </div>
           <div class="control">
-            <label>Opacity</label>
+            <label class="has-tip" data-i18n="label.underlayOpacity" data-i18n-tip="tip.underlayOpacity">Opacity</label>
             <input id="underlayOpacity" type="number" min="0" max="1" step="0.05" value="1" />
           </div>
         </div>
 
         <div class="grid2">
           <div class="control">
-            <label>Underlay position</label>
+            <label class="has-tip" data-i18n="label.underlayPosition" data-i18n-tip="tip.underlayPosition">Underlay position</label>
             <select id="underlayPos">
-              <option value="behind">Behind fill</option>
-              <option value="between">Between fill & stroke</option>
-              <option value="above">Above everything</option>
+              <option value="behind" data-i18n="underlay.behind">Behind fill</option>
+              <option value="between" data-i18n="underlay.between">Between fill & stroke</option>
+              <option value="above" data-i18n="underlay.above">Above everything</option>
             </select>
           </div>
           <div class="control">
-            <label>Blend mode</label>
+            <label class="has-tip" data-i18n="label.underlayBlend" data-i18n-tip="tip.underlayBlend">Blend mode</label>
             <select id="underlayBlend">
               <option value="normal">normal</option>
               <option value="multiply" selected>multiply</option>
@@ -177,45 +267,45 @@
 
         <div class="grid2">
           <div class="control">
-            <label>Sync colors to palette</label>
+            <label class="has-tip" data-i18n="label.paletteSync" data-i18n-tip="tip.paletteSync">Sync colors to palette</label>
             <select id="paletteSync">
-              <option value="off">Off</option>
-              <option value="tint" selected>On (tint)</option>
-              <option value="mono">On (mono)</option>
+              <option value="off" data-i18n="option.off">Off</option>
+              <option value="tint" selected data-i18n="option.onTint">On (tint)</option>
+              <option value="mono" data-i18n="option.onMono">On (mono)</option>
             </select>
           </div>
           <div class="control">
-            <label>Auto manage busy combos</label>
+            <label class="has-tip" data-i18n="label.autoBusy" data-i18n-tip="tip.autoBusy">Auto manage busy combos</label>
             <div class="toggle">
               <input id="autoBusy" type="checkbox" checked />
-              <label for="autoBusy" style="margin:0">Auto adjust</label>
+              <label for="autoBusy" style="margin:0" data-i18n="label.autoAdjust">Auto adjust</label>
             </div>
           </div>
         </div>
         <div class="control">
-          <label>Force opaque patterns</label>
+          <label class="has-tip" data-i18n="label.forceOpaque" data-i18n-tip="tip.forceOpaque">Force opaque patterns</label>
           <div class="toggle">
             <input id="underlayOpaque" type="checkbox" />
-            <label for="underlayOpaque" style="margin:0">Normalize opacity to 1</label>
+            <label for="underlayOpaque" style="margin:0" data-i18n="label.normalizeOpacity">Normalize opacity to 1</label>
           </div>
         </div>
         <div id="autoNote" class="hint" style="display:none"></div>
 
         <div class="control">
-          <label>Pattern</label>
+          <label class="has-tip" data-i18n="label.pattern" data-i18n-tip="tip.pattern">Pattern</label>
           <select id="patternKey"></select>
         </div>
 
         <div class="grid2">
           <div class="control">
-            <label>Angle (°)</label>
+            <label class="has-tip" data-i18n="label.angle" data-i18n-tip="tip.angle">Angle (°)</label>
             <input id="angle" type="number" min="0" max="180" step="1" value="25" />
           </div>
           <div class="control">
-            <label>Directional Mode</label>
+            <label class="has-tip" data-i18n="label.dirMode" data-i18n-tip="tip.dirMode">Directional Mode</label>
             <select id="dirMode">
-              <option value="lean">Lean</option>
-              <option value="anchor">Anchor</option>
+              <option value="lean" data-i18n="dir.lean">Lean</option>
+              <option value="anchor" data-i18n="dir.anchor">Anchor</option>
             </select>
           </div>
         </div>
@@ -223,24 +313,24 @@
         <div id="patternControls"></div>
 
         <div class="hr"></div>
-        <div class="pill small"><b>Modulation</b></div>
+        <div class="pill small" data-i18n-html="pill.modulation"><b>Modulation</b></div>
 
         <div class="grid2">
           <div class="control">
-            <label>Opacity by elevation</label>
+            <label class="has-tip" data-i18n="label.opacityByElevation" data-i18n-tip="tip.opacityByElevation">Opacity by elevation</label>
             <select id="modOpacityMode">
-              <option value="none">None</option>
-              <option value="lowhigh" selected>Fade low → high</option>
-              <option value="highlow">Fade high → low</option>
+              <option value="none" data-i18n="option.none">None</option>
+              <option value="lowhigh" selected data-i18n="option.fadeLowHigh">Fade low → high</option>
+              <option value="highlow" data-i18n="option.fadeHighLow">Fade high → low</option>
             </select>
           </div>
           <div class="control">
-            <label>Strength</label>
+            <label class="has-tip" data-i18n="label.strength" data-i18n-tip="tip.strength">Strength</label>
             <input id="modOpacityStrength" type="number" min="0" max="1" step="0.05" value="0.5" />
           </div>
         </div>
         <div class="control">
-          <label>Curve</label>
+          <label class="has-tip" data-i18n="label.curve" data-i18n-tip="tip.curve">Curve</label>
           <select id="modOpacityCurve">
             <option value="linear">linear</option>
             <option value="ease-in">ease-in</option>
@@ -250,71 +340,71 @@
 
         <div class="grid2">
           <div class="control">
-            <label>Density by steepness</label>
+            <label class="has-tip" data-i18n="label.densityBySteepness" data-i18n-tip="tip.densityBySteepness">Density by steepness</label>
             <select id="modDensityMode">
-              <option value="none">None</option>
-              <option value="denser" selected>Steeper = denser</option>
-              <option value="sparser">Steeper = sparser</option>
+              <option value="none" data-i18n="option.none">None</option>
+              <option value="denser" selected data-i18n="option.steeperDenser">Steeper = denser</option>
+              <option value="sparser" data-i18n="option.steeperSparser">Steeper = sparser</option>
             </select>
           </div>
           <div class="control">
-            <label>Strength</label>
+            <label class="has-tip" data-i18n="label.strength" data-i18n-tip="tip.strength">Strength</label>
             <input id="modDensityStrength" type="number" min="0" max="1" step="0.05" value="0.35" />
           </div>
         </div>
 
         <div class="grid2">
           <div class="control">
-            <label>Warp along slope</label>
+            <label class="has-tip" data-i18n="label.warpSlope" data-i18n-tip="tip.warpSlope">Warp along slope</label>
             <select id="modWarpMode">
-              <option value="none">None</option>
-              <option value="follow">Follow slope</option>
+              <option value="none" data-i18n="option.none">None</option>
+              <option value="follow" data-i18n="option.followSlope">Follow slope</option>
             </select>
           </div>
           <div class="control">
-            <label>Strength</label>
+            <label class="has-tip" data-i18n="label.strength" data-i18n-tip="tip.strength">Strength</label>
             <input id="modWarpStrength" type="number" min="0" max="1" step="0.05" value="0" />
           </div>
         </div>
         <div class="control">
-          <label>Warp quality (strips)</label>
+          <label class="has-tip" data-i18n="label.warpQuality" data-i18n-tip="tip.warpQuality">Warp quality (strips)</label>
           <input id="modWarpQuality" type="number" min="40" max="200" step="10" value="90" />
         </div>
 
         <div class="btns">
-          <button id="regen" class="primary">Regenerate</button>
-          <button id="resetParams">Reset Params</button>
-          <button id="resetKeepAngle">Reset Pattern, Keep Angle/Mode</button>
+          <button id="regen" class="primary" data-i18n="btn.regenerate">Regenerate</button>
+          <button id="resetParams" data-i18n="btn.resetParams">Reset Params</button>
+          <button id="resetKeepAngle" data-i18n="btn.resetKeepAngle">Reset Pattern, Keep Angle/Mode</button>
         </div>
 
-        <div class="hint">Patterns are generated exactly as in your prototypes and clipped to the profile area.</div>
+        <div class="hint" data-i18n="hint.patternsExact">Patterns are generated exactly as in your prototypes and clipped to the profile area.</div>
       </section>
 
       <section class="card">
-        <h3>Topographic Art Direction</h3>
+        <h3 data-i18n="section.topoArt">Topographic Art Direction</h3>
         <div class="control">
-          <label>Auto map</label>
+          <label class="has-tip" data-i18n="label.autoMap" data-i18n-tip="tip.autoMap">Auto map</label>
           <div class="toggle">
             <input id="autoMap" type="checkbox" checked />
-            <label for="autoMap" style="margin:0">Apply to profile + pattern</label>
+            <label for="autoMap" style="margin:0" data-i18n="label.applyToProfilePattern">Apply to profile + pattern</label>
           </div>
         </div>
         <div class="control">
-          <label>Intensity</label>
+          <label class="has-tip" data-i18n="label.intensity" data-i18n-tip="tip.intensity">Intensity</label>
           <div class="inline2">
             <input id="topoIntensity" type="range" min="0" max="1" step="0.01" value="0.6" />
             <input id="topoIntensityNum" type="number" min="0" max="1" step="0.01" value="0.6" />
           </div>
         </div>
         <div class="control">
-          <label>Line weight</label>
+          <label class="has-tip" data-i18n="label.lineWeight" data-i18n-tip="tip.lineWeight">Line weight</label>
           <div class="inline2">
             <input id="topoLineWeight" type="range" min="0" max="1" step="0.01" value="0.5" />
             <input id="topoLineWeightNum" type="number" min="0" max="1" step="0.01" value="0.5" />
           </div>
         </div>
         <div class="control">
-          <label>Organic</label>
+          <label class="has-tip" data-i18n="label.organic" data-i18n-tip="tip.organic">Organic</label>
           <div class="inline2">
             <input id="topoOrganic" type="range" min="0" max="1" step="0.01" value="0.45" />
             <input id="topoOrganicNum" type="number" min="0" max="1" step="0.01" value="0.45" />
@@ -323,59 +413,59 @@
       </section>
 
       <section class="card">
-        <h3>Boundary Treatment</h3>
+        <h3 data-i18n="section.boundary">Boundary Treatment</h3>
         <div class="control">
-          <label>Mode</label>
+          <label class="has-tip" data-i18n="label.boundaryMode" data-i18n-tip="tip.boundaryMode">Mode</label>
           <select id="boundaryMode">
-            <option value="none">None</option>
-            <option value="feather" selected>Feather edge</option>
-            <option value="rim">Rim highlight</option>
-            <option value="shadow">Shadow rim</option>
+            <option value="none" data-i18n="boundary.none">None</option>
+            <option value="feather" selected data-i18n="boundary.feather">Feather edge</option>
+            <option value="rim" data-i18n="boundary.rim">Rim highlight</option>
+            <option value="shadow" data-i18n="boundary.shadow">Shadow rim</option>
           </select>
         </div>
         <div class="grid2">
           <div class="control">
-            <label>Amount (px)</label>
+            <label class="has-tip" data-i18n="label.amountPx" data-i18n-tip="tip.boundaryAmount">Amount (px)</label>
             <input id="boundaryAmount" type="number" min="0" max="24" step="1" value="10" />
           </div>
           <div class="control">
-            <label>Strength</label>
+            <label class="has-tip" data-i18n="label.strength" data-i18n-tip="tip.boundaryStrength">Strength</label>
             <input id="boundaryStrength" type="number" min="0" max="1" step="0.05" value="0.7" />
           </div>
         </div>
       </section>
 
       <section class="card">
-        <h3>Export</h3>
+        <h3 data-i18n="section.export">Export</h3>
         <div class="grid2">
           <div class="control">
-            <label>PNG Mode</label>
+            <label class="has-tip" data-i18n="label.pngMode" data-i18n-tip="tip.pngMode">PNG Mode</label>
             <select id="pngMode">
-              <option value="composed">Composed PNG</option>
-              <option value="transparent">Transparent PNG</option>
+              <option value="composed" data-i18n="option.pngComposed">Composed PNG</option>
+              <option value="transparent" data-i18n="option.pngTransparent">Transparent PNG</option>
             </select>
           </div>
           <div class="control">
-            <label>PNG Scale</label>
+            <label class="has-tip" data-i18n="label.pngScale" data-i18n-tip="tip.pngScale">PNG Scale</label>
             <input id="pngScale" type="number" min="1" max="6" step="0.5" value="2" />
           </div>
         </div>
         <div class="control">
-          <label>PNG Background Color</label>
+          <label class="has-tip" data-i18n="label.pngBg" data-i18n-tip="tip.pngBg">PNG Background Color</label>
           <input id="pngBg" type="color" value="#0b1020" />
         </div>
         <div class="btns">
-          <button id="copySvg" class="primary">Copy SVG</button>
-          <button id="dlSvg">Download SVG</button>
-          <button id="dlPng" class="primary">Download PNG</button>
+          <button id="copySvg" class="primary" data-i18n="btn.copySvg">Copy SVG</button>
+          <button id="dlSvg" data-i18n="btn.downloadSvg">Download SVG</button>
+          <button id="dlPng" class="primary" data-i18n="btn.downloadPng">Download PNG</button>
         </div>
-        <div class="hint">PNG export renders the composed SVG to a canvas. Background color applies to composed mode.</div>
+        <div class="hint" data-i18n="hint.pngExport">PNG export renders the composed SVG to a canvas. Background color applies to composed mode.</div>
       </section>
 
       <section class="card">
-        <h3>Debug</h3>
+        <h3 data-i18n="section.debug">Debug</h3>
         <div class="btns">
-          <button id="toggleDbg">Toggle SVG source</button>
+          <button id="toggleDbg" data-i18n="btn.toggleDbg">Toggle SVG source</button>
         </div>
         <div id="dbgWrap" style="display:none; margin-top:10px">
           <pre id="dbg"></pre>
@@ -386,10 +476,10 @@
     <main class="main">
       <div class="topbar">
         <div>
-          <div class="title">Elevation Profile + Pattern Underlay</div>
-          <div class="subtitle">Upload a GPX → render profile → clip pattern under the curve</div>
+          <div class="title" data-i18n="topbar.title">Elevation Profile + Pattern Underlay</div>
+          <div class="subtitle" data-i18n="topbar.subtitle">Upload a GPX → render profile → clip pattern under the curve</div>
         </div>
-        <div class="pill small">Preview is responsive (no overflow) — exports use exact pixel dimensions</div>
+        <div class="pill small" data-i18n="topbar.previewNote">Preview is responsive (no overflow) — exports use exact pixel dimensions</div>
       </div>
 
       <div class="previewWrap">

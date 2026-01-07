@@ -60,11 +60,25 @@ function scaleOpacity(base, mult){
   return clamp(base * mult, 0, 1);
 }
 
-const STATS_BOX = {
-  height: 44,
+const STATS_DEFAULTS = {
   gap: 10,
-  padX: 14,
-  radius: 10
+  padX: 18,
+  padY: 14,
+  colGap: 18,
+  rowGap: 8,
+  radius: 12,
+  labelSize: 12,
+  secondarySize: 16,
+  primarySize: 28
+};
+
+const HEADER_DEFAULTS = {
+  padX: 20,
+  padTop: 14,
+  padBottom: 10,
+  gap: 6,
+  titleSize: 22,
+  subtitleSize: 12
 };
 
 function hexToRgb(hex){
@@ -97,6 +111,448 @@ function rgbToHsl(r,g,b){
 function hexToHue(hex){
   const {r,g,b} = hexToRgb(hex);
   return rgbToHsl(r,g,b).h || 0;
+}
+
+/* ===========================
+   i18n
+=========================== */
+const I18N = {
+  en: {
+    "app.title":"GPX Elevation Profile + Pattern Underlay",
+    "pill.gpxPattern":"<b>GPX</b> profile + <b>pattern</b> underlay (clipped)",
+    "section.language":"Language",
+    "label.language":"Language",
+    "section.gpxInput":"GPX Input",
+    "label.uploadGpx":"Upload GPX",
+    "kpi.distance":"Distance",
+    "kpi.min":"Min",
+    "kpi.max":"Max",
+    "kpi.pts":"Pts",
+    "hint.gpxElevation":"Tip: GPX needs elevation (<code>&lt;ele&gt;</code>) to render.",
+    "section.profileGeometry":"Profile Geometry",
+    "label.width":"Width",
+    "tip.width":"Export width in pixels.",
+    "label.height":"Height",
+    "tip.height":"Export height in pixels.",
+    "label.exportPreset":"Export preset",
+    "tip.exportPreset":"Preset width/height combos for social layouts.",
+    "preset.custom":"Custom",
+    "preset.storyFull":"IG Story 9:16 (1080×1920)",
+    "preset.storyLowerThird":"IG Story Lower Third (1080×640)",
+    "preset.storyUpperThird":"IG Story Upper Third (1080×640)",
+    "preset.storyHalf":"IG Story Half (1080×960)",
+    "preset.storyPhotoRem":"IG Story 16:9 Photo Remainder (1080×1312)",
+    "preset.storySafeLowerThird":"IG Story Safe Lower Third (1080×473)",
+    "preset.storySafePhotoRem":"IG Story Safe Photo Remainder (1080×812)",
+    "label.padding":"Padding",
+    "tip.padding":"Inner padding around the plot area.",
+    "label.gridlines":"Gridlines",
+    "tip.gridlines":"Show axis gridlines and labels.",
+    "label.showGrid":"Show grid",
+    "label.smooth":"Smooth",
+    "tip.smooth":"Average nearby points for smoother curves.",
+    "label.enableSmoothing":"Enable smoothing",
+    "label.smoothWindow":"Smooth window",
+    "tip.smoothWindow":"Number of points in the smoothing window.",
+    "label.downsample":"Downsample (max points)",
+    "tip.downsample":"Limit point count for faster rendering.",
+    "hint.downsample":"Caps points before rendering to keep SVG fast.",
+    "label.statsBox":"Stats box",
+    "tip.statsBox":"Show the stats strip below the profile.",
+    "label.showStats":"Show stats under profile",
+    "label.statsLayout":"Stats layout",
+    "tip.statsLayout":"Choose the overall stats arrangement.",
+    "stats.layoutSummary":"Summary strip",
+    "stats.layoutStacked":"Stacked groups",
+    "label.statsGap":"Stats gap",
+    "tip.statsGap":"Vertical gap between chart and stats.",
+    "label.statsPadX":"Stats padding X",
+    "tip.statsPadX":"Horizontal padding inside the stats area.",
+    "label.statsPadY":"Stats padding Y",
+    "tip.statsPadY":"Vertical padding inside the stats area.",
+    "label.statsLabelSize":"Stats label size",
+    "tip.statsLabelSize":"Label text size in the stats strip.",
+    "label.statsSecondarySize":"Stats secondary size",
+    "tip.statsSecondarySize":"Secondary value size.",
+    "label.statsPrimarySize":"Stats primary size",
+    "tip.statsPrimarySize":"Primary value size.",
+    "label.statsColGap":"Stats column gap",
+    "tip.statsColGap":"Horizontal gap between stat groups.",
+    "label.statsRowGap":"Stats row gap",
+    "tip.statsRowGap":"Vertical gap between lines in a group.",
+    "section.profileStyle":"Profile Style",
+    "label.style":"Style",
+    "tip.style":"Choose how the elevation fill and stroke render.",
+    "style.solid":"Solid Fill",
+    "style.gradient":"Gradient Fill",
+    "style.transparent":"Transparent",
+    "style.shaded":"Shaded Relief",
+    "label.palette":"Palette",
+    "tip.palette":"Color palette for the profile.",
+    "label.profileOpacity":"Profile opacity",
+    "tip.profileOpacity":"Opacity multiplier for the profile rendering.",
+    "label.lightAngle":"Light angle (°)",
+    "tip.lightAngle":"Direction of the simulated light.",
+    "label.exaggeration":"Exaggeration",
+    "tip.exaggeration":"Vertical exaggeration for shading.",
+    "label.baseBrightness":"Base brightness (0–100)",
+    "tip.baseBrightness":"Baseline brightness for shaded relief.",
+    "label.animateLight":"Animate light",
+    "tip.animateLight":"Rotate light angle automatically.",
+    "label.rotateLight":"Rotate light",
+    "section.header":"Header",
+    "label.showHeader":"Show header",
+    "tip.showHeader":"Include the header above the profile.",
+    "label.includeHeader":"Include header",
+    "label.headerTitle":"Title",
+    "tip.headerTitle":"Headline text above the chart.",
+    "placeholder.headerTitle":"Elevation Profile",
+    "label.headerSubtitle":"Subtitle",
+    "tip.headerSubtitle":"Supporting line below the title.",
+    "placeholder.headerSubtitle":"Distance 10.4 km",
+    "section.patternUnderlay":"Pattern Underlay",
+    "label.underlayEnable":"Enable",
+    "tip.underlayEnable":"Toggle the patterned underlay.",
+    "label.showUnderlay":"Show underlay",
+    "label.underlayOpacity":"Opacity",
+    "tip.underlayOpacity":"Overall opacity of the pattern layer.",
+    "label.underlayPosition":"Underlay position",
+    "tip.underlayPosition":"Layer position relative to the profile fill and stroke.",
+    "underlay.behind":"Behind fill",
+    "underlay.between":"Between fill & stroke",
+    "underlay.above":"Above everything",
+    "label.underlayBlend":"Blend mode",
+    "tip.underlayBlend":"Blend mode for the pattern layer.",
+    "label.paletteSync":"Sync colors to palette",
+    "tip.paletteSync":"Map pattern colors to the selected palette.",
+    "option.off":"Off",
+    "option.onTint":"On (tint)",
+    "option.onMono":"On (mono)",
+    "label.autoBusy":"Auto manage busy combos",
+    "tip.autoBusy":"Reduce opacity for noisy combinations.",
+    "label.autoAdjust":"Auto adjust",
+    "label.forceOpaque":"Force opaque patterns",
+    "tip.forceOpaque":"Normalize any pattern opacity to 1.",
+    "label.normalizeOpacity":"Normalize opacity to 1",
+    "label.pattern":"Pattern",
+    "tip.pattern":"Choose which procedural pattern to render.",
+    "label.angle":"Angle (°)",
+    "tip.angle":"Pattern angle for directional patterns.",
+    "label.dirMode":"Directional Mode",
+    "tip.dirMode":"How patterns anchor to the profile.",
+    "dir.lean":"Lean",
+    "dir.anchor":"Anchor",
+    "pill.modulation":"<b>Modulation</b>",
+    "label.opacityByElevation":"Opacity by elevation",
+    "tip.opacityByElevation":"Fade pattern based on elevation height.",
+    "option.none":"None",
+    "option.fadeLowHigh":"Fade low → high",
+    "option.fadeHighLow":"Fade high → low",
+    "label.strength":"Strength",
+    "tip.strength":"Control the intensity of the effect.",
+    "label.curve":"Curve",
+    "tip.curve":"Interpolation curve for the fade.",
+    "label.densityBySteepness":"Density by steepness",
+    "tip.densityBySteepness":"Adjust pattern density from slope steepness.",
+    "option.steeperDenser":"Steeper = denser",
+    "option.steeperSparser":"Steeper = sparser",
+    "label.warpSlope":"Warp along slope",
+    "tip.warpSlope":"Skew strips to follow slope direction.",
+    "option.followSlope":"Follow slope",
+    "label.warpQuality":"Warp quality (strips)",
+    "tip.warpQuality":"Number of strips used for warping.",
+    "btn.regenerate":"Regenerate",
+    "btn.resetParams":"Reset Params",
+    "btn.resetKeepAngle":"Reset Pattern, Keep Angle/Mode",
+    "hint.patternsExact":"Patterns are generated exactly as in your prototypes and clipped to the profile area.",
+    "section.topoArt":"Topographic Art Direction",
+    "label.autoMap":"Auto map",
+    "tip.autoMap":"Maps global art direction to both profile and pattern.",
+    "label.applyToProfilePattern":"Apply to profile + pattern",
+    "label.intensity":"Intensity",
+    "tip.intensity":"Global intensity for bands, shading, and pattern density.",
+    "label.lineWeight":"Line weight",
+    "tip.lineWeight":"Scales profile stroke and pattern line weights.",
+    "label.organic":"Organic",
+    "tip.organic":"Adds jitter/noise where supported.",
+    "section.boundary":"Boundary Treatment",
+    "label.boundaryMode":"Mode",
+    "tip.boundaryMode":"Edge treatment at the boundary of the profile.",
+    "boundary.none":"None",
+    "boundary.feather":"Feather edge",
+    "boundary.rim":"Rim highlight",
+    "boundary.shadow":"Shadow rim",
+    "label.amountPx":"Amount (px)",
+    "tip.boundaryAmount":"Thickness of the boundary effect.",
+    "tip.boundaryStrength":"Opacity of the boundary effect.",
+    "section.export":"Export",
+    "label.pngMode":"PNG Mode",
+    "tip.pngMode":"Composed includes a background; transparent has none.",
+    "option.pngComposed":"Composed PNG",
+    "option.pngTransparent":"Transparent PNG",
+    "label.pngScale":"PNG Scale",
+    "tip.pngScale":"Scale factor for PNG export.",
+    "label.pngBg":"PNG Background Color",
+    "tip.pngBg":"Background color used for composed exports.",
+    "btn.copySvg":"Copy SVG",
+    "btn.downloadSvg":"Download SVG",
+    "btn.downloadPng":"Download PNG",
+    "hint.pngExport":"PNG export renders the composed SVG to a canvas. Background color applies to composed mode.",
+    "section.debug":"Debug",
+    "btn.toggleDbg":"Toggle SVG source",
+    "topbar.title":"Elevation Profile + Pattern Underlay",
+    "topbar.subtitle":"Upload a GPX → render profile → clip pattern under the curve",
+    "topbar.previewNote":"Preview is responsive (no overflow) — exports use exact pixel dimensions",
+    "stats.distance":"Distance",
+    "stats.elevationRange":"Elevation range",
+    "stats.climb":"Climb",
+    "header.defaultTitle":"Elevation Profile",
+    "header.defaultSubtitle":"Distance {distance} km",
+    "header.defaultSubtitleFallback":"Generated from GPX"
+  },
+  es: {
+    "app.title":"Perfil de elevación GPX + subcapa de patrón",
+    "pill.gpxPattern":"<b>GPX</b> perfil + subcapa de <b>patrón</b> (recortada)",
+    "section.language":"Idioma",
+    "label.language":"Idioma",
+    "section.gpxInput":"Entrada GPX",
+    "label.uploadGpx":"Cargar GPX",
+    "kpi.distance":"Distancia",
+    "kpi.min":"Mín",
+    "kpi.max":"Máx",
+    "kpi.pts":"Pts",
+    "hint.gpxElevation":"Tip: el GPX necesita elevación (<code>&lt;ele&gt;</code>) para renderizar.",
+    "section.profileGeometry":"Geometría del perfil",
+    "label.width":"Ancho",
+    "tip.width":"Ancho de exportación en píxeles.",
+    "label.height":"Alto",
+    "tip.height":"Alto de exportación en píxeles.",
+    "label.exportPreset":"Preset de exportación",
+    "tip.exportPreset":"Tamaños predefinidos para formatos sociales.",
+    "preset.custom":"Personalizado",
+    "preset.storyFull":"IG Story 9:16 (1080×1920)",
+    "preset.storyLowerThird":"IG Story tercio inferior (1080×640)",
+    "preset.storyUpperThird":"IG Story tercio superior (1080×640)",
+    "preset.storyHalf":"IG Story mitad (1080×960)",
+    "preset.storyPhotoRem":"IG Story resto de foto 16:9 (1080×1312)",
+    "preset.storySafeLowerThird":"IG Story tercio seguro (1080×473)",
+    "preset.storySafePhotoRem":"IG Story resto seguro (1080×812)",
+    "label.padding":"Relleno",
+    "tip.padding":"Relleno interno alrededor del área de trazado.",
+    "label.gridlines":"Cuadrícula",
+    "tip.gridlines":"Mostrar líneas y etiquetas de ejes.",
+    "label.showGrid":"Mostrar cuadrícula",
+    "label.smooth":"Suavizado",
+    "tip.smooth":"Promedia puntos cercanos para curvas suaves.",
+    "label.enableSmoothing":"Habilitar suavizado",
+    "label.smoothWindow":"Ventana de suavizado",
+    "tip.smoothWindow":"Número de puntos en la ventana de suavizado.",
+    "label.downsample":"Submuestreo (máx puntos)",
+    "tip.downsample":"Limita puntos para renderizado rápido.",
+    "hint.downsample":"Limita puntos antes de renderizar para mantener el SVG rápido.",
+    "label.statsBox":"Panel de métricas",
+    "tip.statsBox":"Mostrar el resumen debajo del perfil.",
+    "label.showStats":"Mostrar métricas bajo el perfil",
+    "label.statsLayout":"Diseño de métricas",
+    "tip.statsLayout":"Elige la disposición general.",
+    "stats.layoutSummary":"Franja resumen",
+    "stats.layoutStacked":"Grupos apilados",
+    "label.statsGap":"Separación de métricas",
+    "tip.statsGap":"Separación vertical entre gráfico y métricas.",
+    "label.statsPadX":"Relleno X de métricas",
+    "tip.statsPadX":"Relleno horizontal dentro del área de métricas.",
+    "label.statsPadY":"Relleno Y de métricas",
+    "tip.statsPadY":"Relleno vertical dentro del área de métricas.",
+    "label.statsLabelSize":"Tamaño de etiqueta",
+    "tip.statsLabelSize":"Tamaño del texto de etiqueta.",
+    "label.statsSecondarySize":"Tamaño secundario",
+    "tip.statsSecondarySize":"Tamaño de valores secundarios.",
+    "label.statsPrimarySize":"Tamaño primario",
+    "tip.statsPrimarySize":"Tamaño de valores principales.",
+    "label.statsColGap":"Separación de columnas",
+    "tip.statsColGap":"Separación horizontal entre grupos.",
+    "label.statsRowGap":"Separación de filas",
+    "tip.statsRowGap":"Separación vertical entre líneas.",
+    "section.profileStyle":"Estilo de perfil",
+    "label.style":"Estilo",
+    "tip.style":"Elige cómo se renderiza el relleno y el borde.",
+    "style.solid":"Relleno sólido",
+    "style.gradient":"Relleno degradado",
+    "style.transparent":"Transparente",
+    "style.shaded":"Relieve sombreado",
+    "label.palette":"Paleta",
+    "tip.palette":"Paleta de colores del perfil.",
+    "label.profileOpacity":"Opacidad del perfil",
+    "tip.profileOpacity":"Multiplicador de opacidad del perfil.",
+    "label.lightAngle":"Ángulo de luz (°)",
+    "tip.lightAngle":"Dirección de la luz simulada.",
+    "label.exaggeration":"Exageración",
+    "tip.exaggeration":"Exageración vertical del sombreado.",
+    "label.baseBrightness":"Brillo base (0–100)",
+    "tip.baseBrightness":"Brillo base del relieve sombreado.",
+    "label.animateLight":"Animar luz",
+    "tip.animateLight":"Rota el ángulo de luz automáticamente.",
+    "label.rotateLight":"Rotar luz",
+    "section.header":"Encabezado",
+    "label.showHeader":"Mostrar encabezado",
+    "tip.showHeader":"Incluye el encabezado sobre el perfil.",
+    "label.includeHeader":"Incluir encabezado",
+    "label.headerTitle":"Título",
+    "tip.headerTitle":"Texto principal sobre el gráfico.",
+    "placeholder.headerTitle":"Perfil de elevación",
+    "label.headerSubtitle":"Subtítulo",
+    "tip.headerSubtitle":"Línea de apoyo debajo del título.",
+    "placeholder.headerSubtitle":"Distancia 10.4 km",
+    "section.patternUnderlay":"Subcapa de patrón",
+    "label.underlayEnable":"Habilitar",
+    "tip.underlayEnable":"Activa la subcapa de patrón.",
+    "label.showUnderlay":"Mostrar subcapa",
+    "label.underlayOpacity":"Opacidad",
+    "tip.underlayOpacity":"Opacidad general de la capa de patrón.",
+    "label.underlayPosition":"Posición de subcapa",
+    "tip.underlayPosition":"Posición de capa respecto al relleno y borde.",
+    "underlay.behind":"Detrás del relleno",
+    "underlay.between":"Entre relleno y borde",
+    "underlay.above":"Encima de todo",
+    "label.underlayBlend":"Modo de fusión",
+    "tip.underlayBlend":"Modo de mezcla de la capa de patrón.",
+    "label.paletteSync":"Sincronizar colores",
+    "tip.paletteSync":"Ajusta colores del patrón a la paleta.",
+    "option.off":"Apagado",
+    "option.onTint":"Encendido (tinte)",
+    "option.onMono":"Encendido (mono)",
+    "label.autoBusy":"Auto gestionar combinaciones",
+    "tip.autoBusy":"Reduce opacidad en combinaciones cargadas.",
+    "label.autoAdjust":"Auto ajustar",
+    "label.forceOpaque":"Forzar opacidad",
+    "tip.forceOpaque":"Normaliza la opacidad del patrón a 1.",
+    "label.normalizeOpacity":"Normalizar opacidad a 1",
+    "label.pattern":"Patrón",
+    "tip.pattern":"Elige qué patrón se renderiza.",
+    "label.angle":"Ángulo (°)",
+    "tip.angle":"Ángulo del patrón en modos direccionales.",
+    "label.dirMode":"Modo direccional",
+    "tip.dirMode":"Cómo se ancla el patrón al perfil.",
+    "dir.lean":"Inclinar",
+    "dir.anchor":"Anclar",
+    "pill.modulation":"<b>Modulación</b>",
+    "label.opacityByElevation":"Opacidad por elevación",
+    "tip.opacityByElevation":"Desvanece el patrón según la altura.",
+    "option.none":"Ninguno",
+    "option.fadeLowHigh":"Desvanecer bajo → alto",
+    "option.fadeHighLow":"Desvanecer alto → bajo",
+    "label.strength":"Intensidad",
+    "tip.strength":"Controla la intensidad del efecto.",
+    "label.curve":"Curva",
+    "tip.curve":"Curva de interpolación del desvanecido.",
+    "label.densityBySteepness":"Densidad por pendiente",
+    "tip.densityBySteepness":"Ajusta densidad según la pendiente.",
+    "option.steeperDenser":"Más pendiente = más denso",
+    "option.steeperSparser":"Más pendiente = menos denso",
+    "label.warpSlope":"Deformar según pendiente",
+    "tip.warpSlope":"Sesga tiras para seguir la pendiente.",
+    "option.followSlope":"Seguir pendiente",
+    "label.warpQuality":"Calidad de deformación (tiras)",
+    "tip.warpQuality":"Número de tiras para la deformación.",
+    "btn.regenerate":"Regenerar",
+    "btn.resetParams":"Restablecer parámetros",
+    "btn.resetKeepAngle":"Restablecer patrón, mantener ángulo/modo",
+    "hint.patternsExact":"Los patrones se generan exactamente como en tus prototipos y se recortan al área del perfil.",
+    "section.topoArt":"Dirección artística topográfica",
+    "label.autoMap":"Auto map",
+    "tip.autoMap":"Mapea la dirección artística al perfil y patrón.",
+    "label.applyToProfilePattern":"Aplicar a perfil + patrón",
+    "label.intensity":"Intensidad",
+    "tip.intensity":"Intensidad global para bandas, sombreado y densidad.",
+    "label.lineWeight":"Grosor de línea",
+    "tip.lineWeight":"Escala trazos del perfil y del patrón.",
+    "label.organic":"Orgánico",
+    "tip.organic":"Añade jitter/ruido cuando se admite.",
+    "section.boundary":"Tratamiento de borde",
+    "label.boundaryMode":"Modo",
+    "tip.boundaryMode":"Tratamiento en el borde del perfil.",
+    "boundary.none":"Ninguno",
+    "boundary.feather":"Borde difuminado",
+    "boundary.rim":"Realce de borde",
+    "boundary.shadow":"Borde con sombra",
+    "label.amountPx":"Cantidad (px)",
+    "tip.boundaryAmount":"Grosor del efecto de borde.",
+    "tip.boundaryStrength":"Opacidad del efecto de borde.",
+    "section.export":"Exportar",
+    "label.pngMode":"Modo PNG",
+    "tip.pngMode":"Compuesto incluye fondo; transparente no.",
+    "option.pngComposed":"PNG compuesto",
+    "option.pngTransparent":"PNG transparente",
+    "label.pngScale":"Escala PNG",
+    "tip.pngScale":"Factor de escala para exportar PNG.",
+    "label.pngBg":"Color de fondo PNG",
+    "tip.pngBg":"Color de fondo en modo compuesto.",
+    "btn.copySvg":"Copiar SVG",
+    "btn.downloadSvg":"Descargar SVG",
+    "btn.downloadPng":"Descargar PNG",
+    "hint.pngExport":"La exportación PNG renderiza el SVG compuesto en un canvas. El color de fondo aplica al modo compuesto.",
+    "section.debug":"Depuración",
+    "btn.toggleDbg":"Alternar fuente SVG",
+    "topbar.title":"Perfil de elevación + subcapa de patrón",
+    "topbar.subtitle":"Sube un GPX → renderiza perfil → recorta patrón bajo la curva",
+    "topbar.previewNote":"La vista previa es responsive (sin overflow) — las exportaciones usan dimensiones exactas",
+    "stats.distance":"Distancia",
+    "stats.elevationRange":"Rango de elevación",
+    "stats.climb":"Ascenso",
+    "header.defaultTitle":"Perfil de elevación",
+    "header.defaultSubtitle":"Distancia {distance} km",
+    "header.defaultSubtitleFallback":"Generado desde GPX"
+  }
+};
+
+let activeLang = "en";
+
+function resolveInitialLang(){
+  let stored = "";
+  try{ stored = localStorage.getItem("lang") || ""; }catch{}
+  if(stored && I18N[stored]) return stored;
+  const nav = (navigator.language || "en").slice(0,2);
+  return I18N[nav] ? nav : "en";
+}
+
+function setActiveLang(lang){
+  activeLang = I18N[lang] ? lang : "en";
+  try{ localStorage.setItem("lang", activeLang); }catch{}
+}
+
+function t(key, vars){
+  const dict = I18N[activeLang] || I18N.en || {};
+  let out = dict[key] ?? (I18N.en ? I18N.en[key] : "") ?? key;
+  if(vars){
+    out = out.replace(/\{(\w+)\}/g, (m, name)=>{
+      return (vars[name] !== undefined && vars[name] !== null) ? String(vars[name]) : "";
+    });
+  }
+  return out;
+}
+
+function applyI18n(){
+  document.documentElement.lang = activeLang;
+  const langSelect = el("lang");
+  if(langSelect) langSelect.value = activeLang;
+  document.querySelectorAll("[data-i18n]").forEach((node)=>{
+    const key = node.getAttribute("data-i18n");
+    node.textContent = t(key);
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach((node)=>{
+    const key = node.getAttribute("data-i18n-html");
+    node.innerHTML = t(key);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((node)=>{
+    const key = node.getAttribute("data-i18n-placeholder");
+    node.setAttribute("placeholder", t(key));
+  });
+  document.querySelectorAll("[data-i18n-tip]").forEach((node)=>{
+    const key = node.getAttribute("data-i18n-tip");
+    const val = t(key);
+    if(val) node.setAttribute("data-tip", val);
+    else node.removeAttribute("data-tip");
+  });
 }
 
 /* ===========================
@@ -173,6 +629,109 @@ function computeElevationGain(profile){
   return {up, down};
 }
 
+function readStatsSettings(){
+  const readNum = (id, fallback)=>{
+    const node = el(id);
+    const v = node ? parseFloat(node.value) : NaN;
+    return Number.isFinite(v) ? v : fallback;
+  };
+  return {
+    layout: el("statsLayout")?.value || "summary",
+    gap: clamp(readNum("statsGap", STATS_DEFAULTS.gap), 0, 60),
+    padX: clamp(readNum("statsPadX", STATS_DEFAULTS.padX), 4, 60),
+    padY: clamp(readNum("statsPadY", STATS_DEFAULTS.padY), 4, 60),
+    colGap: clamp(readNum("statsColGap", STATS_DEFAULTS.colGap), 0, 60),
+    rowGap: clamp(readNum("statsRowGap", STATS_DEFAULTS.rowGap), 0, 40),
+    labelSize: clamp(readNum("statsLabelSize", STATS_DEFAULTS.labelSize), 8, 20),
+    secondarySize: clamp(readNum("statsSecondarySize", STATS_DEFAULTS.secondarySize), 12, 22),
+    primarySize: clamp(readNum("statsPrimarySize", STATS_DEFAULTS.primarySize), 24, 32),
+    radius: STATS_DEFAULTS.radius
+  };
+}
+
+function buildStatsGroups(stats){
+  const min = Math.round(stats.minEle);
+  const max = Math.round(stats.maxEle);
+  const range = `${min}\u2013${max} m`;
+  const gainUp = Math.round(stats.gainUp);
+  const gainDown = Math.round(stats.gainDown);
+  const km = stats.totalKm.toFixed(1);
+  const gainPerKm = stats.totalKm > 0 ? Math.round(stats.gainUp / stats.totalKm) : null;
+  return {
+    distance: {
+      label: t("stats.distance"),
+      primary: `${km} km`
+    },
+    elevation: {
+      label: t("stats.elevationRange"),
+      secondary: range
+    },
+    climb: {
+      label: t("stats.climb"),
+      secondaryLines: [`\u2191 ${gainUp} m`, `\u2193 ${gainDown} m`],
+      derived: gainPerKm ? `\u2248 ${gainPerKm} m/km` : ""
+    }
+  };
+}
+
+function statsLineMetrics(settings){
+  const lineGap = Math.max(4, Math.round(settings.labelSize * 0.6));
+  return {lineGap};
+}
+
+function computeStatsHeight(layout, settings, groups){
+  const {lineGap} = statsLineMetrics(settings);
+  const label = settings.labelSize;
+  const primary = settings.primarySize;
+  const secondary = settings.secondarySize;
+  const derivedExtra = groups.climb.derived ? (settings.rowGap + label) : 0;
+  if(layout === "stacked"){
+    const row1 = label + lineGap + primary;
+    const row2 = label + lineGap + secondary;
+    const row3 = label + lineGap + secondary + settings.rowGap + secondary + derivedExtra;
+    return Math.ceil(settings.padY * 2 + row1 + row2 + row3 + settings.rowGap * 2);
+  }
+  const distanceH = label + lineGap + primary;
+  const elevationH = label + lineGap + secondary;
+  const climbH = label + lineGap + secondary + settings.rowGap + secondary + derivedExtra;
+  return Math.ceil(settings.padY * 2 + Math.max(distanceH, elevationH, climbH));
+}
+
+function readHeaderSettings(){
+  return {
+    enabled: !!el("headerOn")?.checked,
+    title: (el("headerTitle")?.value || "").trim(),
+    subtitle: (el("headerSubtitle")?.value || "").trim(),
+    padX: HEADER_DEFAULTS.padX,
+    padTop: HEADER_DEFAULTS.padTop,
+    padBottom: HEADER_DEFAULTS.padBottom,
+    gap: HEADER_DEFAULTS.gap,
+    titleSize: HEADER_DEFAULTS.titleSize,
+    subtitleSize: HEADER_DEFAULTS.subtitleSize
+  };
+}
+
+function resolveHeaderText(header, stats, filename){
+  const out = {...header};
+  if(!out.title){
+    out.title = filename ? filename.replace(/\.gpx$/i, "") : t("header.defaultTitle");
+  }
+  if(!out.subtitle){
+    out.subtitle = stats ? t("header.defaultSubtitle", {distance: stats.totalKm.toFixed(1)}) : t("header.defaultSubtitleFallback");
+  }
+  return out;
+}
+
+function computeHeaderHeight(header){
+  if(!header.enabled) return 0;
+  const hasTitle = !!header.title;
+  const hasSubtitle = !!header.subtitle;
+  const titleH = hasTitle ? header.titleSize : 0;
+  const subtitleH = hasSubtitle ? header.subtitleSize : 0;
+  const gap = (hasTitle && hasSubtitle) ? header.gap : 0;
+  return Math.ceil(header.padTop + titleH + gap + subtitleH + header.padBottom);
+}
+
 /* ===========================
    profile/geometry (smoothing + paths)
 =========================== */
@@ -212,9 +771,9 @@ function buildQuadraticPathD(pts){
   return d;
 }
 
-function buildProfileGeometry({points, width, height, padding, smooth, smoothWindow}){
+function buildProfileGeometry({points, width, height, padding, smooth, smoothWindow, offsetY=0}){
   const pad = Math.max(0, padding|0);
-  const left = pad, right = width - pad, top = pad, bottom = height - pad;
+  const left = pad, right = width - pad, top = pad + offsetY, bottom = height - pad + offsetY;
   const plotW = Math.max(10, right-left);
   const plotH = Math.max(10, bottom-top);
 
@@ -244,7 +803,7 @@ function buildProfileGeometry({points, width, height, padding, smooth, smoothWin
   const areaPathD = strokePathD + ` L ${pts[pts.length-1][0].toFixed(2)} ${baselineY.toFixed(2)} L ${pts[0][0].toFixed(2)} ${baselineY.toFixed(2)} Z`;
 
   return {
-    viewBox:{w:width,h:height},
+    viewBox:{w:width,h:height + offsetY},
     plot:{left,right,top,bottom,w:plotW,h:plotH},
     baselineY,
     strokePathD,
@@ -275,15 +834,16 @@ function renderGrid(geom){
   const y0 = Math.floor(minEle/step)*step;
   const lines = [];
   const yLabelX = plot.left - 8;
-  const xLabelY = plot.bottom + 20;
-  const labelFill = "rgba(255,255,255,.65)";
-  const labelStroke = "rgba(0,0,0,.45)";
-  const labelStrokeW = 1.6;
+  const xLabelY = plot.bottom + (geom.labelPadY ?? 20);
+  const labelFill = "rgba(255,255,255,.8)";
+  const labelStroke = "rgba(0,0,0,.55)";
+  const labelStrokeW = 2.2;
+  const labelSize = 13;
   for(let v=y0; v<=maxEle+step*0.5; v+=step){
     const t = (v - minEle)/range;
     const y = plot.bottom - t*plot.h;
     lines.push(`<line x1="${plot.left}" y1="${y.toFixed(2)}" x2="${plot.right}" y2="${y.toFixed(2)}" stroke="rgba(255,255,255,.08)" />`);
-    lines.push(`<text x="${yLabelX.toFixed(2)}" y="${(y+4).toFixed(2)}" text-anchor="end" font-size="12" font-weight="600" fill="${labelFill}" stroke="${labelStroke}" stroke-width="${labelStrokeW}" paint-order="stroke">${Math.round(v)}</text>`);
+    lines.push(`<text x="${yLabelX.toFixed(2)}" y="${(y+4).toFixed(2)}" text-anchor="end" font-size="${labelSize}" font-weight="700" fill="${labelFill}" stroke="${labelStroke}" stroke-width="${labelStrokeW}" paint-order="stroke">${Math.round(v)}</text>`);
   }
   const kmStep = Math.max(0.5, niceStep(totalKm, 6));
   for(let k=0;k<=totalKm+kmStep*0.5;k+=kmStep){
@@ -293,36 +853,125 @@ function renderGrid(geom){
     const nearRight = (plot.right - x) < 18;
     const anchor = nearLeft ? "start" : (nearRight ? "end" : "middle");
     const xPos = nearLeft ? (plot.left + 6) : (nearRight ? (plot.right - 6) : x);
-    lines.push(`<text x="${xPos.toFixed(2)}" y="${xLabelY.toFixed(2)}" text-anchor="${anchor}" font-size="12" font-weight="600" fill="${labelFill}" stroke="${labelStroke}" stroke-width="${labelStrokeW}" paint-order="stroke">${k.toFixed(1)} km</text>`);
+    lines.push(`<text x="${xPos.toFixed(2)}" y="${xLabelY.toFixed(2)}" text-anchor="${anchor}" font-size="${labelSize}" font-weight="700" fill="${labelFill}" stroke="${labelStroke}" stroke-width="${labelStrokeW}" paint-order="stroke">${k.toFixed(1)} km</text>`);
   }
   lines.push(`<rect x="${plot.left}" y="${plot.top}" width="${plot.w}" height="${plot.h}" fill="none" stroke="rgba(255,255,255,.12)" />`);
   return `<g>${lines.join("")}</g>`;
 }
 
-function renderStatsBox({geom, stats, paletteKey, y}){
+function renderStatsBox({geom, stats, paletteKey, y, layout, settings, height}){
   if(!stats) return "";
   const pal = PALETTES[paletteKey] || PALETTES.night;
-  const h = STATS_BOX.height;
-  const padX = STATS_BOX.padX;
-  const items = [
-    {label:"Distance", value:`${stats.totalKm.toFixed(1)} km`},
-    {label:"Min", value:`${Math.round(stats.minEle)} m`},
-    {label:"Max", value:`${Math.round(stats.maxEle)} m`},
-    {label:"Gain +", value:`${Math.round(stats.gainUp)} m`},
-    {label:"Gain -", value:`${Math.round(stats.gainDown)} m`}
-  ];
-  const colW = (geom.viewBox.w - padX * 2) / items.length;
-  const bg = `<rect x="0" y="${y.toFixed(2)}" width="${geom.viewBox.w}" height="${h}" rx="${STATS_BOX.radius}" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" />`;
-  const text = items.map((item, i)=>{
-    const x = padX + colW * i;
-    const labelY = y + 16;
-    const valueY = y + 32;
-    return `
-      <text x="${x.toFixed(2)}" y="${labelY.toFixed(2)}" font-size="11" fill="rgba(255,255,255,.65)">${item.label}</text>
-      <text x="${x.toFixed(2)}" y="${valueY.toFixed(2)}" font-size="13" font-weight="600" fill="${pal.stroke}">${item.value}</text>
-    `;
-  }).join("");
-  return `<g>${bg}${text}</g>`;
+  const h = height;
+  const {padX, padY, colGap, rowGap, radius, labelSize, secondarySize, primarySize} = settings;
+  const {lineGap} = statsLineMetrics(settings);
+  const groups = buildStatsGroups(stats);
+  const bg = `<rect x="0" y="${y.toFixed(2)}" width="${geom.viewBox.w}" height="${h}" rx="${radius}" fill="rgba(255,255,255,0.035)" />`;
+  const labelFill = "rgba(255,255,255,.5)";
+  const secondaryFill = "rgba(255,255,255,.7)";
+  const primaryFill = pal.stroke;
+  const labelStyle = `font-size="${labelSize}" letter-spacing="1.2" fill="${labelFill}"`;
+  const secondaryStyle = `font-size="${secondarySize}" font-weight="500" fill="${secondaryFill}" font-variant-numeric="tabular-nums"`;
+  const primaryStyle = `font-size="${primarySize}" font-weight="600" fill="${primaryFill}" font-variant-numeric="tabular-nums"`;
+
+  const renderSummary = ()=>{
+    const innerW = geom.viewBox.w - padX * 2;
+    const colW = (innerW - colGap * 2) / 3;
+    const yLabel = y + padY + labelSize;
+    const cols = [
+      {x: padX, group: groups.distance},
+      {x: padX + colW + colGap, group: groups.elevation},
+      {x: padX + (colW + colGap) * 2, group: groups.climb}
+    ];
+    return cols.map((col, i)=>{
+      const g = col.group;
+      const label = `<text x="${col.x.toFixed(2)}" y="${yLabel.toFixed(2)}" ${labelStyle}>${g.label.toUpperCase()}</text>`;
+      if(i === 0){
+        const yValue = yLabel + lineGap + primarySize;
+        return `${label}<text x="${col.x.toFixed(2)}" y="${yValue.toFixed(2)}" ${primaryStyle}>${g.primary}</text>`;
+      }
+      if(i === 1){
+        const yValue = yLabel + lineGap + secondarySize;
+        return `${label}<text x="${col.x.toFixed(2)}" y="${yValue.toFixed(2)}" ${secondaryStyle}>${g.secondary}</text>`;
+      }
+      const yValue1 = yLabel + lineGap + secondarySize;
+      const yValue2 = yValue1 + rowGap + secondarySize;
+      const yDerived = yValue2 + rowGap + labelSize;
+      const lines = [
+        `<text x="${col.x.toFixed(2)}" y="${yValue1.toFixed(2)}" ${secondaryStyle}>${g.secondaryLines[0]}</text>`,
+        `<text x="${col.x.toFixed(2)}" y="${yValue2.toFixed(2)}" ${secondaryStyle}>${g.secondaryLines[1]}</text>`
+      ];
+      if(g.derived){
+        lines.push(`<text x="${col.x.toFixed(2)}" y="${yDerived.toFixed(2)}" ${labelStyle} opacity="0.7">${g.derived}</text>`);
+      }
+      return `${label}${lines.join("")}`;
+    }).join("");
+  };
+
+  const renderStacked = ()=>{
+    const x = padX;
+    let yCursor = y + padY;
+    const out = [];
+    const renderGroup = (label, lines, primary)=>{
+      const labelY = yCursor + labelSize;
+      const valueY = labelY + lineGap + (primary ? primarySize : secondarySize);
+      out.push(`<text x="${x.toFixed(2)}" y="${labelY.toFixed(2)}" ${labelStyle}>${label.toUpperCase()}</text>`);
+      out.push(`<text x="${x.toFixed(2)}" y="${valueY.toFixed(2)}" ${primary ? primaryStyle : secondaryStyle}>${lines[0]}</text>`);
+      let extraY = valueY;
+      for(let i=1;i<lines.length;i++){
+        extraY += rowGap + secondarySize;
+        out.push(`<text x="${x.toFixed(2)}" y="${extraY.toFixed(2)}" ${secondaryStyle}>${lines[i]}</text>`);
+      }
+      yCursor = extraY + rowGap;
+    };
+    renderGroup(groups.distance.label, [groups.distance.primary], true);
+    renderGroup(groups.elevation.label, [groups.elevation.secondary], false);
+    const climbLabelY = yCursor + labelSize;
+    const climbValueY = climbLabelY + lineGap + secondarySize;
+    out.push(`<text x="${x.toFixed(2)}" y="${climbLabelY.toFixed(2)}" ${labelStyle}>${groups.climb.label.toUpperCase()}</text>`);
+    out.push(`<text x="${x.toFixed(2)}" y="${climbValueY.toFixed(2)}" ${secondaryStyle}>${groups.climb.secondaryLines[0]}</text>`);
+    let climbY = climbValueY + rowGap + secondarySize;
+    out.push(`<text x="${x.toFixed(2)}" y="${climbY.toFixed(2)}" ${secondaryStyle}>${groups.climb.secondaryLines[1]}</text>`);
+    if(groups.climb.derived){
+      climbY = climbY + rowGap + labelSize;
+      out.push(`<text x="${x.toFixed(2)}" y="${climbY.toFixed(2)}" ${labelStyle} opacity="0.7">${groups.climb.derived}</text>`);
+    }
+    yCursor = climbY + rowGap;
+    return out.join("");
+  };
+
+  const content = layout === "stacked" ? renderStacked() : renderSummary();
+  return `<g>${bg}${content}</g>`;
+}
+
+function renderHeader({width, paletteKey, profileStyle, header, y, height}){
+  if(!header || !header.enabled) return "";
+  const pal = PALETTES[paletteKey] || PALETTES.night;
+  let titleColor = pal.stroke;
+  let subtitleColor = pal.mid;
+  if(profileStyle === "gradient"){
+    titleColor = pal.hi;
+    subtitleColor = pal.mid;
+  }else if(profileStyle === "shaded"){
+    titleColor = pal.stroke;
+    subtitleColor = pal.hi;
+  }else if(profileStyle === "transparent"){
+    titleColor = pal.stroke;
+    subtitleColor = pal.mid;
+  }
+  const x = header.padX;
+  const titleY = y + header.padTop + header.titleSize;
+  const subtitleY = titleY + header.gap + header.subtitleSize;
+  const accentW = Math.min(140, width * 0.18);
+  const accentY = y + height - 4;
+  const accent = `<rect x="${x.toFixed(2)}" y="${accentY.toFixed(2)}" width="${accentW.toFixed(2)}" height="2" fill="${subtitleColor}" opacity="0.45" />`;
+  const title = header.title
+    ? `<text x="${x.toFixed(2)}" y="${titleY.toFixed(2)}" font-size="${header.titleSize}" font-weight="700" letter-spacing="0.4" fill="${titleColor}">${header.title}</text>`
+    : "";
+  const subtitle = header.subtitle
+    ? `<text x="${x.toFixed(2)}" y="${subtitleY.toFixed(2)}" font-size="${header.subtitleSize}" font-weight="500" fill="${subtitleColor}" opacity="0.85">${header.subtitle}</text>`
+    : "";
+  return `<g>${title}${subtitle}${accent}</g>`;
 }
 
 function renderProfileStroke(geom, paletteKey, art, boundary, defsId, profileOpacity){
@@ -1301,8 +1950,11 @@ function applyBusyHeuristics({profileStyle, patternKey, underlayOpacity, blendMo
 /* ===========================
    App state
 =========================== */
+setActiveLang(resolveInitialLang());
+
 const state = {
   gpx: { profile:null, stats:null, filename:null },
+  i18n: { lang: activeLang },
   profile: {
     width: +el("w").value, height:+el("h").value, padding:+el("pad").value,
     smooth: el("smooth").checked, smoothWindow:+el("smoothWin").value,
@@ -1439,6 +2091,23 @@ function bindRangePair(rangeId, numId){
   num.addEventListener("input", ()=>sync(num, range));
 }
 
+function applySizePreset(key){
+  const map = {
+    "story-9x16": {w:1080, h:1920},
+    "story-lower-third": {w:1080, h:640},
+    "story-upper-third": {w:1080, h:640},
+    "story-half": {w:1080, h:960},
+    "story-photo-rem": {w:1080, h:1312},
+    "story-safe-lower-third": {w:1080, h:473},
+    "story-safe-photo-rem": {w:1080, h:812}
+  };
+  const preset = map[key];
+  if(!preset) return;
+  el("w").value = preset.w;
+  el("h").value = preset.h;
+  scheduleRender();
+}
+
 function updateStyleConditionalUI(){
   const style = el("style").value;
   el("shadedBox").style.display = (style==="shaded") ? "block" : "none";
@@ -1447,6 +2116,9 @@ function updateStyleConditionalUI(){
   el("modWarpQuality").disabled = (warpMode !== "follow");
   const transparent = el("pngMode").value === "transparent";
   el("pngBg").disabled = transparent;
+  const headerOn = !!el("headerOn").checked;
+  el("headerTitle").disabled = !headerOn;
+  el("headerSubtitle").disabled = !headerOn;
 }
 
 /* ===========================
@@ -1472,6 +2144,7 @@ function composeSVG({
   modulation,
   boundary,
   artDirection,
+  header,
   statsBox,
   svgSize,
   bgColor
@@ -1481,6 +2154,16 @@ function composeSVG({
   const {defs: strokeDefs, stroke: profStroke} = renderProfileStroke(geom, paletteKey, artDirection, boundary, defsId, styleParams.profileOpacity);
   const grid = gridOn ? renderGrid(geom) : "";
   const totalHeight = svgSize?.h || geom.viewBox.h;
+  const headerGroup = header?.enabled
+    ? renderHeader({
+      width: geom.viewBox.w,
+      paletteKey,
+      profileStyle,
+      header: header.settings,
+      y: 0,
+      height: header.height
+    })
+    : "";
 
   let underlayDefs = "";
   let underlayGroup = "";
@@ -1522,8 +2205,16 @@ function composeSVG({
 
   let statsGroup = "";
   if(statsBox && statsBox.enabled && statsBox.stats){
-    const y = geom.viewBox.h + STATS_BOX.gap;
-    statsGroup = renderStatsBox({geom, stats: statsBox.stats, paletteKey, y});
+    const y = geom.viewBox.h + (statsBox.settings?.gap || STATS_DEFAULTS.gap);
+    statsGroup = renderStatsBox({
+      geom,
+      stats: statsBox.stats,
+      paletteKey,
+      y,
+      layout: statsBox.layout,
+      settings: statsBox.settings,
+      height: statsBox.height
+    });
   }
 
   const defs = `
@@ -1537,6 +2228,7 @@ function composeSVG({
 
   const layers = [];
   if(bg) layers.push(bg);
+  if(headerGroup) layers.push(headerGroup);
   if(underlay.position === "behind"){
     layers.push(underlayGroup);
     layers.push(profFill);
@@ -1570,6 +2262,9 @@ function stableDefsId(){
     el("style").value, el("palette").value,
     el("profileOpacity").value,
     el("w").value, el("h").value,
+    el("statsLayout").value, el("statsGap").value, el("statsPadX").value, el("statsPadY").value,
+    el("statsLabelSize").value, el("statsSecondarySize").value, el("statsPrimarySize").value, el("statsColGap").value, el("statsRowGap").value,
+    el("headerOn").checked, el("headerTitle").value, el("headerSubtitle").value,
     el("underlayPos").value, el("underlayBlend").value, el("paletteSync").value,
     el("underlayOpaque").checked,
     el("modOpacityMode").value, el("modOpacityStrength").value, el("modOpacityCurve").value,
@@ -1605,6 +2300,9 @@ function buildRenderContext(){
   const smoothWindow = +el("smoothWin").value|0;
   const maxPts = Math.max(200, +el("maxPts").value|0);
   const statsEnabled = !!el("statsBox").checked;
+  const statsSettings = readStatsSettings();
+  const headerRaw = readHeaderSettings();
+  const headerSettings = resolveHeaderText(headerRaw, state.gpx.stats, state.gpx.filename);
 
   const gridOn = !!el("grid").checked;
   const profileStyle = el("style").value;
@@ -1645,14 +2343,43 @@ function buildRenderContext(){
   const artDirection = readArtDirection();
 
   const prof = downsample(state.gpx.profile, maxPts);
-  const geom = buildProfileGeometry({points: prof, width, height, padding, smooth, smoothWindow});
+  const minPlotH = Math.min(140, height);
+  let statsBox = {enabled:false, stats:null, layout:statsSettings.layout, settings:statsSettings, height:0};
+  let statsReserved = 0;
+  if(statsEnabled && state.gpx.stats){
+    const groups = buildStatsGroups(state.gpx.stats);
+    const statsHeight = computeStatsHeight(statsSettings.layout, statsSettings, groups);
+    statsReserved = statsHeight + statsSettings.gap;
+    statsBox = {enabled:true, stats: state.gpx.stats, layout: statsSettings.layout, settings: statsSettings, height: statsHeight};
+  }
+
+  let headerEnabled = headerSettings.enabled;
+  let headerHeight = computeHeaderHeight(headerSettings);
+  let plotHeight = height - headerHeight - statsReserved;
+  if(plotHeight < minPlotH && statsBox.enabled){
+    statsBox.enabled = false;
+    statsReserved = 0;
+    plotHeight = height - headerHeight;
+  }
+  if(plotHeight < minPlotH && headerEnabled){
+    headerEnabled = false;
+    headerHeight = 0;
+    plotHeight = height;
+  }
+  headerSettings.enabled = headerEnabled;
+
+  const geom = buildProfileGeometry({
+    points: prof,
+    width,
+    height: plotHeight,
+    padding,
+    smooth,
+    smoothWindow,
+    offsetY: headerHeight
+  });
+  geom.labelPadY = statsBox.enabled ? 8 : 20;
   const profileMetrics = computeProfileMetrics(geom);
-  const statsBox = {
-    enabled: statsEnabled && !!state.gpx.stats,
-    stats: state.gpx.stats
-  };
-  const extraHeight = statsBox.enabled ? (STATS_BOX.height + STATS_BOX.gap) : 0;
-  const svgSize = {w: width, h: height + extraHeight};
+  const svgSize = {w: width, h: height};
 
   const defsId = stableDefsId();
 
@@ -1713,6 +2440,13 @@ function buildRenderContext(){
       amount: boundaryAmount,
       strength: boundaryStrength
     },
+    header: {
+      enabled: headerSettings.enabled,
+      title: headerSettings.title,
+      subtitle: headerSettings.subtitle,
+      height: headerHeight,
+      settings: headerSettings
+    },
     statsBox,
     svgSize,
     bgColor: pngBg,
@@ -1750,6 +2484,7 @@ function render(){
     modulation: ctx.modulation,
     boundary: ctx.boundary,
     artDirection: ctx.artDirection,
+    header: ctx.header,
     statsBox: ctx.statsBox,
     svgSize: ctx.svgSize,
     bgColor: ctx.bgColor
@@ -1914,6 +2649,13 @@ async function downloadPng(){
    Events
 =========================== */
 function bind(){
+  el("lang").addEventListener("change", (e)=>{
+    setActiveLang(e.target.value);
+    state.i18n.lang = activeLang;
+    applyI18n();
+    scheduleRender();
+  });
+
   el("gpxFile").addEventListener("change", async (e)=>{
     showErr("");
     const f = e.target.files && e.target.files[0];
@@ -1942,7 +2684,7 @@ function bind(){
     }
   });
 
-  ["w","h","pad","grid","smooth","smoothWin","maxPts","statsBox","style","palette","lightAngle","exag","baseBright","animLight",
+  ["w","h","pad","grid","smooth","smoothWin","maxPts","statsBox","statsLayout","statsGap","statsPadX","statsPadY","statsLabelSize","statsSecondarySize","statsPrimarySize","statsColGap","statsRowGap","headerOn","headerTitle","headerSubtitle","style","palette","lightAngle","exag","baseBright","animLight",
     "profileOpacity","profileOpacityNum","underlayOn","underlayOpacity","underlayPos","underlayBlend","paletteSync","autoBusy","underlayOpaque",
     "modOpacityMode","modOpacityStrength","modOpacityCurve","modDensityMode","modDensityStrength","modWarpMode","modWarpStrength","modWarpQuality",
     "topoIntensity","topoIntensityNum","topoLineWeight","topoLineWeightNum","topoOrganic","topoOrganicNum","autoMap",
@@ -1958,6 +2700,16 @@ function bind(){
     renderPatternControls();
     scheduleRender();
   });
+
+  el("sizePreset").addEventListener("change", (e)=>{
+    applySizePreset(e.target.value);
+  });
+
+  const markPresetCustom = ()=>{
+    if(el("sizePreset").value) el("sizePreset").value = "";
+  };
+  el("w").addEventListener("input", markPresetCustom);
+  el("h").addEventListener("input", markPresetCustom);
 
   el("angle").addEventListener("input", ()=>{
     // write-through to pattern params if supported
@@ -2019,6 +2771,7 @@ function bind(){
    Init
 =========================== */
 (function init(){
+  applyI18n();
   updateStyleConditionalUI();
   initPatternSelect();
   bind();

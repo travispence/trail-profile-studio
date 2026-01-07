@@ -44,6 +44,38 @@ code{font-family:var(--mono); font-size:11px}
 .card h3{margin:0 0 10px; font-size:14px; letter-spacing:.2px}
 .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
 label{font-size:12px; color:var(--muted)}
+label.has-tip{
+  position:relative;
+  cursor:help;
+  text-decoration: underline dotted rgba(255,255,255,.25);
+  text-underline-offset: 2px;
+}
+label.has-tip::after{
+  content: attr(data-tip);
+  position:absolute;
+  left:0;
+  top:100%;
+  margin-top:6px;
+  padding:6px 8px;
+  font-size:11px;
+  line-height:1.35;
+  color:var(--text);
+  background:rgba(8,12,22,.98);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:8px;
+  max-width:260px;
+  width:max-content;
+  white-space:normal;
+  box-shadow:0 10px 20px rgba(0,0,0,.45);
+  opacity:0;
+  transform:translateY(-4px);
+  pointer-events:none;
+  z-index:20;
+}
+label.has-tip:hover::after{
+  opacity:1;
+  transform:translateY(0);
+}
 input[type="number"], select, input[type="text"], input[type="file"]{
   width:100%;
   background:rgba(0,0,0,.25);
