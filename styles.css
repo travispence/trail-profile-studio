@@ -67,7 +67,16 @@ code{font-family:var(--mono); font-size:11px}
 .exportHeader{display:flex; justify-content:space-between; align-items:center; gap:10px}
 .exportTitle{font-weight:700; font-size:14px}
 .exportHint{font-size:12px; color:var(--muted)}
-.exportGrid{display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px}
+.exportGrid{display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:10px}
+.exportPanel .control{gap:4px}
+.exportPanel label{font-size:11px}
+.exportPanel input[type="number"], .exportPanel select{
+  padding:6px 8px;
+  font-size:12px;
+  border-radius:9px;
+}
+.exportPanel .hint{font-size:10px}
+.exportPanel .btns button{padding:6px 10px; font-size:12px; border-radius:10px}
 
 .drawer{
   position:fixed; top:0; right:-420px; width:420px; height:100vh;

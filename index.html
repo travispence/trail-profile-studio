@@ -37,11 +37,24 @@
         <div class="unitsField">
           <label data-i18n="label.palette">Theme</label>
           <select id="palette">
-            <option value="forest" data-i18n="palette.forest">forest</option>
-            <option value="night" data-i18n="palette.night">night</option>
-            <option value="sunset" data-i18n="palette.sunset">sunset</option>
-            <option value="mono" data-i18n="palette.mono">mono</option>
-          </select>
+  <option value="forest" data-i18n="palette.forest">Forest</option>
+  <option value="alpine" data-i18n="palette.alpine">Alpine</option>
+  <option value="glacier" data-i18n="palette.glacier">Glacier</option>
+
+  <option value="night" data-i18n="palette.night">Night</option>
+  <option value="ocean" data-i18n="palette.ocean">Ocean</option>
+
+  <option value="sunset" data-i18n="palette.sunset">Sunset</option>
+  <option value="volcanic" data-i18n="palette.volcanic">Volcanic</option>
+  <option value="desert" data-i18n="palette.desert">Desert</option>
+
+  <option value="topo" data-i18n="palette.topo">Topo</option>
+  <option value="mono" data-i18n="palette.mono">Monochrome</option>
+  <option value="pastel" data-i18n="palette.pastel">Pastel</option>
+
+  <option value="poster" data-i18n="palette.poster">Poster</option>
+</select>
+
         </div>
         <div class="unitsField">
           <label data-i18n="label.units">Units</label>
@@ -90,11 +103,28 @@
           </div>
           <div class="exportGrid">
             <div class="control">
-              <label data-i18n="export.resolution">Resolution</label>
-              <select id="exportResolution">
-                <option value="1080x1080">1080 × 1080</option>
-                <option value="1920x1080">1920 × 1080</option>
-                <option value="custom" selected data-i18n="option.custom">Custom</option>
+              <label class="has-tip" data-i18n="label.width" data-i18n-tip="tip.width">Width</label>
+              <input id="w" type="number" min="320" step="10" value="1080" />
+            </div>
+            <div class="control">
+              <label class="has-tip" data-i18n="label.height" data-i18n-tip="tip.height">Height</label>
+              <input id="h" type="number" min="200" step="10" value="260" />
+            </div>
+            <div class="control">
+              <label class="has-tip" data-i18n="label.padding" data-i18n-tip="tip.padding">Padding</label>
+              <input id="pad" type="number" min="0" step="1" value="28" />
+            </div>
+            <div class="control">
+              <label class="has-tip" data-i18n="label.exportPreset" data-i18n-tip="tip.exportPreset">Export preset</label>
+              <select id="sizePreset">
+                <option value="" data-i18n="preset.custom">Custom</option>
+                <option value="story-9x16" data-i18n="preset.storyFull">IG Story 9:16 (1080x1920)</option>
+                <option value="story-lower-third" data-i18n="preset.storyLowerThird">IG Story Lower Third (1080x640)</option>
+                <option value="story-upper-third" data-i18n="preset.storyUpperThird">IG Story Upper Third (1080x640)</option>
+                <option value="story-half" data-i18n="preset.storyHalf">IG Story Half (1080x960)</option>
+                <option value="story-photo-rem" data-i18n="preset.storyPhotoRem">IG Story 16:9 Photo Remainder (1080x1312)</option>
+                <option value="story-safe-lower-third" data-i18n="preset.storySafeLowerThird">IG Story Safe Lower Third (1080x473)</option>
+                <option value="story-safe-photo-rem" data-i18n="preset.storySafePhotoRem">IG Story Safe Photo Remainder (1080x812)</option>
               </select>
             </div>
             <div class="control">
@@ -236,6 +266,83 @@
               </div>
             </div>
             </div>
+          </div>
+        </details>
+
+        <details>
+          <summary data-i18n="section.headerStats">Header &amp; Stats</summary>
+          <div class="drawerPanel">
+            <section class="card">
+              <h3 data-i18n="section.header">Header</h3>
+              <div class="control">
+                <label class="has-tip" data-i18n="label.showHeader" data-i18n-tip="tip.showHeader">Show header</label>
+                <div class="toggle">
+                  <input id="headerOn" type="checkbox" checked />
+                  <label for="headerOn" style="margin:0" data-i18n="label.includeHeader">Include header</label>
+                </div>
+              </div>
+              <div class="control">
+                <label class="has-tip" data-i18n="label.headerSubtitle" data-i18n-tip="tip.headerSubtitle">Subtitle</label>
+                <input id="headerSubtitle" type="text" value="" data-i18n-placeholder="placeholder.headerSubtitle" />
+              </div>
+            </section>
+            <section class="card">
+              <h3 data-i18n="section.stats">Stats</h3>
+              <div class="control">
+                <label class="has-tip" data-i18n="label.statsBox" data-i18n-tip="tip.statsBox">Stats box</label>
+                <div class="toggle">
+                  <input id="statsBox" type="checkbox" checked />
+                  <label for="statsBox" style="margin:0" data-i18n="label.showStats">Show stats under profile</label>
+                </div>
+              </div>
+              <div class="grid2">
+                <div class="control">
+                  <label class="has-tip" data-i18n="label.statsLayout" data-i18n-tip="tip.statsLayout">Stats layout</label>
+                  <select id="statsLayout">
+                    <option value="summary" selected data-i18n="stats.layoutSummary">Summary strip</option>
+                    <option value="stacked" data-i18n="stats.layoutStacked">Stacked groups</option>
+                  </select>
+                </div>
+                <div class="control">
+                  <label class="has-tip" data-i18n="label.statsGap" data-i18n-tip="tip.statsGap">Stats gap</label>
+                  <input id="statsGap" type="number" min="0" max="40" step="1" value="10" />
+                </div>
+              </div>
+              <div class="grid2">
+                <div class="control">
+                  <label class="has-tip" data-i18n="label.statsPadX" data-i18n-tip="tip.statsPadX">Stats padding X</label>
+                  <input id="statsPadX" type="number" min="4" max="40" step="1" value="18" />
+                </div>
+                <div class="control">
+                  <label class="has-tip" data-i18n="label.statsPadY" data-i18n-tip="tip.statsPadY">Stats padding Y</label>
+                  <input id="statsPadY" type="number" min="4" max="40" step="1" value="14" />
+                </div>
+              </div>
+              <div class="grid2">
+                <div class="control">
+                  <label class="has-tip" data-i18n="label.statsLabelSize" data-i18n-tip="tip.statsLabelSize">Stats label size</label>
+                  <input id="statsLabelSize" type="number" min="8" max="20" step="1" value="12" />
+                </div>
+                <div class="control">
+                  <label class="has-tip" data-i18n="label.statsSecondarySize" data-i18n-tip="tip.statsSecondarySize">Stats secondary size</label>
+                  <input id="statsSecondarySize" type="number" min="12" max="22" step="1" value="16" />
+                </div>
+              </div>
+              <div class="control">
+                <label class="has-tip" data-i18n="label.statsPrimarySize" data-i18n-tip="tip.statsPrimarySize">Stats primary size</label>
+                <input id="statsPrimarySize" type="number" min="24" max="32" step="1" value="28" />
+              </div>
+              <div class="grid2">
+                <div class="control">
+                  <label class="has-tip" data-i18n="label.statsColGap" data-i18n-tip="tip.statsColGap">Stats column gap</label>
+                  <input id="statsColGap" type="number" min="0" max="40" step="1" value="18" />
+                </div>
+                <div class="control">
+                  <label class="has-tip" data-i18n="label.statsRowGap" data-i18n-tip="tip.statsRowGap">Stats row gap</label>
+                  <input id="statsRowGap" type="number" min="0" max="30" step="1" value="8" />
+                </div>
+              </div>
+            </section>
           </div>
         </details>
 
@@ -497,33 +604,6 @@
               <h3 data-i18n="section.profileGeometry">Profile Geometry</h3>
               <div class="grid2">
                 <div class="control">
-                  <label class="has-tip" data-i18n="label.width" data-i18n-tip="tip.width">Width</label>
-                  <input id="w" type="number" min="320" step="10" value="1080" />
-                </div>
-                <div class="control">
-                  <label class="has-tip" data-i18n="label.height" data-i18n-tip="tip.height">Height</label>
-                  <input id="h" type="number" min="200" step="10" value="260" />
-                </div>
-              </div>
-              <div class="control">
-                <label class="has-tip" data-i18n="label.exportPreset" data-i18n-tip="tip.exportPreset">Export preset</label>
-                <select id="sizePreset">
-                  <option value="" data-i18n="preset.custom">Custom</option>
-                  <option value="story-9x16" data-i18n="preset.storyFull">IG Story 9:16 (1080x1920)</option>
-                  <option value="story-lower-third" data-i18n="preset.storyLowerThird">IG Story Lower Third (1080x640)</option>
-                  <option value="story-upper-third" data-i18n="preset.storyUpperThird">IG Story Upper Third (1080x640)</option>
-                  <option value="story-half" data-i18n="preset.storyHalf">IG Story Half (1080x960)</option>
-                  <option value="story-photo-rem" data-i18n="preset.storyPhotoRem">IG Story 16:9 Photo Remainder (1080x1312)</option>
-                  <option value="story-safe-lower-third" data-i18n="preset.storySafeLowerThird">IG Story Safe Lower Third (1080x473)</option>
-                  <option value="story-safe-photo-rem" data-i18n="preset.storySafePhotoRem">IG Story Safe Photo Remainder (1080x812)</option>
-                </select>
-              </div>
-              <div class="grid2">
-                <div class="control">
-                  <label class="has-tip" data-i18n="label.padding" data-i18n-tip="tip.padding">Padding</label>
-                  <input id="pad" type="number" min="0" step="1" value="28" />
-                </div>
-                <div class="control">
                   <label class="has-tip" data-i18n="label.gridlines" data-i18n-tip="tip.gridlines">Gridlines</label>
                   <div class="toggle">
                     <input id="grid" type="checkbox" checked />
@@ -548,75 +628,6 @@
                 <label class="has-tip" data-i18n="label.downsample" data-i18n-tip="tip.downsample">Downsample (max points)</label>
                 <input id="maxPts" type="number" min="200" step="50" value="1600" />
                 <div class="hint" data-i18n="hint.downsample">Caps points before rendering to keep SVG fast.</div>
-              </div>
-              <div class="control">
-                <label class="has-tip" data-i18n="label.statsBox" data-i18n-tip="tip.statsBox">Stats box</label>
-                <div class="toggle">
-                  <input id="statsBox" type="checkbox" checked />
-                  <label for="statsBox" style="margin:0" data-i18n="label.showStats">Show stats under profile</label>
-                </div>
-              </div>
-              <div class="grid2">
-                <div class="control">
-                  <label class="has-tip" data-i18n="label.statsLayout" data-i18n-tip="tip.statsLayout">Stats layout</label>
-                  <select id="statsLayout">
-                    <option value="summary" selected data-i18n="stats.layoutSummary">Summary strip</option>
-                    <option value="stacked" data-i18n="stats.layoutStacked">Stacked groups</option>
-                  </select>
-                </div>
-                <div class="control">
-                  <label class="has-tip" data-i18n="label.statsGap" data-i18n-tip="tip.statsGap">Stats gap</label>
-                  <input id="statsGap" type="number" min="0" max="40" step="1" value="10" />
-                </div>
-              </div>
-              <div class="grid2">
-                <div class="control">
-                  <label class="has-tip" data-i18n="label.statsPadX" data-i18n-tip="tip.statsPadX">Stats padding X</label>
-                  <input id="statsPadX" type="number" min="4" max="40" step="1" value="18" />
-                </div>
-                <div class="control">
-                  <label class="has-tip" data-i18n="label.statsPadY" data-i18n-tip="tip.statsPadY">Stats padding Y</label>
-                  <input id="statsPadY" type="number" min="4" max="40" step="1" value="14" />
-                </div>
-              </div>
-              <div class="grid2">
-                <div class="control">
-                  <label class="has-tip" data-i18n="label.statsLabelSize" data-i18n-tip="tip.statsLabelSize">Stats label size</label>
-                  <input id="statsLabelSize" type="number" min="8" max="20" step="1" value="12" />
-                </div>
-                <div class="control">
-                  <label class="has-tip" data-i18n="label.statsSecondarySize" data-i18n-tip="tip.statsSecondarySize">Stats secondary size</label>
-                  <input id="statsSecondarySize" type="number" min="12" max="22" step="1" value="16" />
-                </div>
-              </div>
-              <div class="control">
-                <label class="has-tip" data-i18n="label.statsPrimarySize" data-i18n-tip="tip.statsPrimarySize">Stats primary size</label>
-                <input id="statsPrimarySize" type="number" min="24" max="32" step="1" value="28" />
-              </div>
-              <div class="grid2">
-                <div class="control">
-                  <label class="has-tip" data-i18n="label.statsColGap" data-i18n-tip="tip.statsColGap">Stats column gap</label>
-                  <input id="statsColGap" type="number" min="0" max="40" step="1" value="18" />
-                </div>
-                <div class="control">
-                  <label class="has-tip" data-i18n="label.statsRowGap" data-i18n-tip="tip.statsRowGap">Stats row gap</label>
-                  <input id="statsRowGap" type="number" min="0" max="30" step="1" value="8" />
-                </div>
-              </div>
-            </section>
-
-            <section class="card">
-              <h3 data-i18n="section.header">Header</h3>
-              <div class="control">
-                <label class="has-tip" data-i18n="label.showHeader" data-i18n-tip="tip.showHeader">Show header</label>
-                <div class="toggle">
-                  <input id="headerOn" type="checkbox" checked />
-                  <label for="headerOn" style="margin:0" data-i18n="label.includeHeader">Include header</label>
-                </div>
-              </div>
-              <div class="control">
-                <label class="has-tip" data-i18n="label.headerSubtitle" data-i18n-tip="tip.headerSubtitle">Subtitle</label>
-                <input id="headerSubtitle" type="text" value="" data-i18n-placeholder="placeholder.headerSubtitle" />
               </div>
             </section>
 
