@@ -1,6 +1,6 @@
 import { el } from "../ui/dom.js";
 import { state } from "../state.js";
-import { clamp, HEADER_DEFAULTS, STATS_DEFAULTS } from "../core/utils.js";
+import { clamp, HEADER_DEFAULTS, STATS_DEFAULTS, getUnits } from "../core/utils.js";
 import { buildStatsGroups, computeHeaderHeight, computeStatsHeight, downsample, resolveHeaderText } from "../core/geometry.js";
 import { buildProfileGeometry } from "../core/smoothing.js";
 import { computeProfileMetrics } from "../core/modulation.js";
@@ -63,17 +63,22 @@ export function buildRenderContext(){
   const padding = +el("pad").value|0;
   const smooth = !!el("smooth").checked;
   const smoothWindow = +el("smoothWin").value|0;
+  const interpolation = el("interpolation")?.value || "cubic";
+  const exaggeration = parseFloat(el("exaggeration")?.value || "1");
+  const unitSystem = el("unitSystem")?.value || "metric";
+  const units = getUnits(unitSystem);
   const maxPts = Math.max(200, +el("maxPts").value|0);
   const statsEnabled = !!el("statsBox").checked;
   const statsSettings = readStatsSettings();
   const headerRaw = readHeaderSettings();
-  const headerSettings = resolveHeaderText(headerRaw, state.gpx.stats, state.gpx.filename);
+  const headerSettings = resolveHeaderText(headerRaw, state.gpx.stats, state.gpx.filename, units);
 
-  const gridOn = !!el("grid").checked;
+  let gridOn = !!el("grid").checked;
   const profileStyle = el("style").value;
   const paletteKey = el("palette").value;
 
   const profileOpacity = clamp(+el("profileOpacity").value, 0, 3);
+  const fillOpacity = clamp((+el("fillOpacity")?.value || 100) / 100, 0, 1);
   const lightAngle = +el("lightAngle").value;
   const exag = +el("exag").value;
   const baseBright = +el("baseBright").value;
@@ -102,6 +107,12 @@ export function buildRenderContext(){
   const boundaryAmount = clamp(+el("boundaryAmount").value, 0, 24);
   const boundaryStrength = clamp(+el("boundaryStrength").value, 0, 1);
 
+  const annotations = {
+    raceDays: !!el("raceDays")?.checked,
+    aidStations: !!el("aidStations")?.checked,
+    data: state.annotations
+  };
+
   const transparentBg = el("pngMode").value === "transparent";
   const pngBg = (el("pngBg").value || "#0b1020").trim();
 
@@ -112,7 +123,7 @@ export function buildRenderContext(){
   let statsBox = {enabled:false, stats:null, layout:statsSettings.layout, settings:statsSettings, height:0};
   let statsReserved = 0;
   if(statsEnabled && state.gpx.stats){
-    const groups = buildStatsGroups(state.gpx.stats);
+    const groups = buildStatsGroups(state.gpx.stats, units);
     const statsHeight = computeStatsHeight(statsSettings.layout, statsSettings, groups);
     statsReserved = statsHeight + statsSettings.gap;
     statsBox = {enabled:true, stats: state.gpx.stats, layout: statsSettings.layout, settings: statsSettings, height: statsHeight};
@@ -133,6 +144,12 @@ export function buildRenderContext(){
   }
   headerSettings.enabled = headerEnabled;
 
+  const gridMode = el("gridLines")?.value || (gridOn ? "light" : "none");
+  if(gridMode === "none") gridOn = false;
+
+  const manualScale = (el("verticalScale")?.value === "manual")
+    ? {min: parseFloat(el("verticalMin")?.value), max: parseFloat(el("verticalMax")?.value)}
+    : null;
   const geom = buildProfileGeometry({
     points: prof,
     width,
@@ -140,7 +157,10 @@ export function buildRenderContext(){
     padding,
     smooth,
     smoothWindow,
-    offsetY: headerHeight
+    offsetY: headerHeight,
+    interpolation,
+    exaggeration,
+    manualScale
   });
   geom.labelPadY = statsBox.enabled ? 8 : 20;
   const profileMetrics = computeProfileMetrics(geom);
@@ -181,7 +201,7 @@ export function buildRenderContext(){
     defsId,
     gridOn,
     profileStyle,
-    styleParams: {lightAngle, exag, baseBright, profileOpacity},
+    styleParams: {lightAngle, exag, baseBright, profileOpacity, fillOpacity},
     artDirection,
     underlay: {
       enabled: underlayEnabled,
@@ -205,6 +225,7 @@ export function buildRenderContext(){
       amount: boundaryAmount,
       strength: boundaryStrength
     },
+    annotations,
     header: {
       enabled: headerSettings.enabled,
       title: headerSettings.title,
@@ -213,10 +234,18 @@ export function buildRenderContext(){
       settings: headerSettings
     },
     statsBox,
+    grid: {
+      mode: gridMode,
+      tickDensity: el("tickDensity")?.value || "normal",
+      distanceLabels: !!el("distanceLabels")?.checked,
+      units,
+      paletteKey
+    },
     svgSize,
     bgColor: pngBg,
     transparentBg,
     profileStyleAnim: {animLight},
-    busyNote
+    busyNote,
+    units
   };
 }

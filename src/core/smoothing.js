@@ -34,7 +34,16 @@ export function buildQuadraticPathD(pts){
   return d;
 }
 
-export function buildProfileGeometry({points, width, height, padding, smooth, smoothWindow, offsetY=0}){
+export function buildLinearPathD(pts){
+  if(!pts.length) return "";
+  let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+  for(let i=1;i<pts.length;i++){
+    d += ` L ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)}`;
+  }
+  return d;
+}
+
+export function buildProfileGeometry({points, width, height, padding, smooth, smoothWindow, offsetY=0, interpolation="cubic", exaggeration=1, manualScale=null}){
   const pad = Math.max(0, padding|0);
   const left = pad, right = width - pad, top = pad + offsetY, bottom = height - pad + offsetY;
   const plotW = Math.max(10, right-left);
@@ -48,6 +57,10 @@ export function buildProfileGeometry({points, width, height, padding, smooth, sm
       maxEle = Math.max(maxEle, p.ele);
     }
   }
+  if(manualScale && Number.isFinite(manualScale.min) && Number.isFinite(manualScale.max) && manualScale.max > manualScale.min){
+    minEle = manualScale.min;
+    maxEle = manualScale.max;
+  }
   if(!Number.isFinite(minEle) || !Number.isFinite(maxEle) || maxEle<=minEle){
     maxEle = minEle + 1;
   }
@@ -57,12 +70,13 @@ export function buildProfileGeometry({points, width, height, padding, smooth, sm
   const pts = src.map(p=>{
     const x = left + (totalKm ? (p.km/totalKm) : 0) * plotW;
     const t = (p.ele - minEle) / (maxEle - minEle);
-    const y = bottom - t * plotH;
+    const tEx = exaggeration !== 1 ? Math.max(0, Math.min(1, 0.5 + (t - 0.5) * exaggeration)) : t;
+    const y = bottom - tEx * plotH;
     return [x,y];
   });
 
   const baselineY = bottom;
-  const strokePathD = buildQuadraticPathD(pts);
+  const strokePathD = interpolation === "linear" ? buildLinearPathD(pts) : buildQuadraticPathD(pts);
   const areaPathD = strokePathD + ` L ${pts[pts.length-1][0].toFixed(2)} ${baselineY.toFixed(2)} L ${pts[0][0].toFixed(2)} ${baselineY.toFixed(2)} Z`;
 
   return {

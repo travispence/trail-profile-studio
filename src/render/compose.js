@@ -3,6 +3,7 @@ import { state } from "../state.js";
 import { PATTERNS_ALL } from "../patterns/registry.js";
 import { renderProfileFill } from "../core/profileFill.js";
 import { renderGrid, renderHeader, renderProfileStroke, renderStatsBox } from "../core/grid.js";
+import { PALETTES } from "../core/palettes.js";
 import { buildOpacityMaskDef, buildWarpedPattern } from "../core/modulation.js";
 import { buildFeatherMaskDef } from "../core/boundary.js";
 import { forceOpaqueSvg, stableHashHex, stripOuterSvg, STATS_DEFAULTS } from "../core/utils.js";
@@ -15,11 +16,58 @@ export function wrapWithMasks(inner, maskIds){
   return out;
 }
 
+function findYAtX(pts, x){
+  if(!pts || !pts.length) return 0;
+  let i = 0;
+  while(i < pts.length - 2 && pts[i+1][0] < x) i++;
+  const p1 = pts[i];
+  const p2 = pts[i+1] || p1;
+  const t = (x - p1[0]) / ((p2[0] - p1[0]) || 1);
+  return p1[1] + (p2[1] - p1[1]) * t;
+}
+
+function renderAnnotations(geom, paletteKey, annotations){
+  if(!annotations || !annotations.data) return "";
+  const pal = PALETTES[paletteKey] || PALETTES.night;
+  const marks = [];
+  const totalKm = geom.totalKm || 0;
+  const toX = (km)=> geom.plot.left + (totalKm ? (km/totalKm) : 0) * geom.plot.w;
+  const labelStyle = `font-size="10" fill="${pal.text || "rgba(255,255,255,.7)"}" opacity="0.7"`;
+  const stroke = pal.line || pal.stroke;
+
+  if(annotations.raceDays && Array.isArray(annotations.data.raceDays)){
+    for(const entry of annotations.data.raceDays){
+      const km = typeof entry === "number" ? entry : entry?.km;
+      if(!Number.isFinite(km)) continue;
+      const x = toX(km);
+      const y = findYAtX(geom.pts, x);
+      marks.push(`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="3.2" fill="${stroke}" opacity="0.8" />`);
+    }
+  }
+
+  if(annotations.aidStations && Array.isArray(annotations.data.aidStations)){
+    for(const entry of annotations.data.aidStations){
+      const km = typeof entry === "number" ? entry : entry?.km;
+      if(!Number.isFinite(km)) continue;
+      const x = toX(km);
+      const y = findYAtX(geom.pts, x);
+      const label = entry?.label ? String(entry.label) : "";
+      marks.push(`<rect x="${(x-3).toFixed(2)}" y="${(y-3).toFixed(2)}" width="6" height="6" rx="1" fill="${stroke}" opacity="0.8" />`);
+      if(label){
+        marks.push(`<text x="${(x+6).toFixed(2)}" y="${(y-6).toFixed(2)}" ${labelStyle}>${label}</text>`);
+      }
+    }
+  }
+
+  return marks.length ? `<g>${marks.join("")}</g>` : "";
+}
+
 export function composeSVG({
   geom,
   paletteKey,
   defsId,
   gridOn,
+  grid,
   profileStyle,
   styleParams,
   underlay,
@@ -29,13 +77,15 @@ export function composeSVG({
   artDirection,
   header,
   statsBox,
+  annotations,
   svgSize,
   bgColor
 }){
   const clipId = `clip-${defsId}`;
   const {defs: profDefs, fill: profFill} = renderProfileFill(geom, profileStyle, paletteKey, styleParams, defsId, artDirection);
   const {defs: strokeDefs, stroke: profStroke} = renderProfileStroke(geom, paletteKey, artDirection, boundary, defsId, styleParams.profileOpacity);
-  const grid = gridOn ? renderGrid(geom) : "";
+  const gridLayer = gridOn ? renderGrid(geom, grid || {paletteKey}) : "";
+  const annotationLayer = renderAnnotations(geom, paletteKey, annotations);
   const totalHeight = svgSize?.h || geom.viewBox.h;
   const headerGroup = header?.enabled
     ? renderHeader({
@@ -96,7 +146,8 @@ export function composeSVG({
       y,
       layout: statsBox.layout,
       settings: statsBox.settings,
-      height: statsBox.height
+      height: statsBox.height,
+      units: grid?.units
     });
   }
 
@@ -116,16 +167,19 @@ export function composeSVG({
     layers.push(underlayGroup);
     layers.push(profFill);
     layers.push(profStroke);
+    if(annotationLayer) layers.push(annotationLayer);
   }else if(underlay.position === "between"){
     layers.push(profFill);
     layers.push(underlayGroup);
     layers.push(profStroke);
+    if(annotationLayer) layers.push(annotationLayer);
   }else{
     layers.push(profFill);
     layers.push(profStroke);
+    if(annotationLayer) layers.push(annotationLayer);
     layers.push(underlayGroup);
   }
-  layers.push(grid);
+  layers.push(gridLayer);
   if(statsGroup) layers.push(statsGroup);
 
   // IMPORTANT for overflow fix: preview uses CSS sizing, so we omit width/height attrs here.
@@ -143,6 +197,12 @@ export function stableDefsId(){
     state.pattern.key,
     JSON.stringify(state.pattern.params),
     el("style").value, el("palette").value,
+    el("fillStyle")?.value, el("fillOpacity")?.value,
+    el("smoothing")?.value, el("interpolation")?.value, el("exaggeration")?.value,
+    el("lineThickness")?.value, el("patternDensity")?.value,
+    el("gridLines")?.value, el("tickDensity")?.value, el("distanceLabels")?.checked,
+    el("verticalScale")?.value, el("verticalMin")?.value, el("verticalMax")?.value,
+    el("unitSystem")?.value,
     el("profileOpacity").value,
     el("w").value, el("h").value,
     el("statsLayout").value, el("statsGap").value, el("statsPadX").value, el("statsPadY").value,

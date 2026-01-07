@@ -9,10 +9,11 @@ export function renderProfileFill(geom, styleKey, paletteKey, styleParams, defsI
   const opScale = useAuto ? lerp(0.7, 1.2, intensity) : 1;
   const lineWeightMult = useAuto ? lerp(0.7, 1.6, lineWeight) : 1;
   const opacityMult = clamp(+styleParams.profileOpacity ?? 1, 0, 3);
+  const fillOpacity = clamp(+styleParams.fillOpacity ?? 1, 0, 1);
 
   if(styleKey === "solid"){
-    const op = scaleOpacity(0.35 * opScale, opacityMult);
-    return { defs:"", fill:`<path d="${geom.areaPathD}" fill="${pal.mid}" opacity="${op.toFixed(3)}"/>` };
+    const op = scaleOpacity(0.35 * opScale * fillOpacity, opacityMult);
+    return { defs:"", fill:`<path d="${geom.areaPathD}" fill="${pal.fillGradient?.[0] || pal.mid}" opacity="${op.toFixed(3)}"/>` };
   }
 
   if(styleKey === "transparent"){
@@ -21,14 +22,16 @@ export function renderProfileFill(geom, styleKey, paletteKey, styleParams, defsI
 
   if(styleKey === "gradient"){
     const gid = `grad-${defsId}`;
-    const o0 = scaleOpacity(0.55, opacityMult);
-    const o1 = scaleOpacity(0.35, opacityMult);
-    const o2 = scaleOpacity(0.18, opacityMult);
+    const o0 = scaleOpacity(0.55 * fillOpacity, opacityMult);
+    const o1 = scaleOpacity(0.35 * fillOpacity, opacityMult);
+    const o2 = scaleOpacity(0.18 * fillOpacity, opacityMult);
+    const g0 = pal.fillGradient?.[0] || pal.hi;
+    const g1 = pal.fillGradient?.[1] || pal.base;
     const defs = `
       <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${pal.hi}" stop-opacity="${o0.toFixed(3)}" />
-        <stop offset="70%" stop-color="${pal.mid}" stop-opacity="${o1.toFixed(3)}" />
-        <stop offset="100%" stop-color="${pal.base}" stop-opacity="${o2.toFixed(3)}" />
+        <stop offset="0%" stop-color="${g0}" stop-opacity="${o0.toFixed(3)}" />
+        <stop offset="70%" stop-color="${pal.fillGradient?.[0] || pal.mid}" stop-opacity="${o1.toFixed(3)}" />
+        <stop offset="100%" stop-color="${g1}" stop-opacity="${o2.toFixed(3)}" />
       </linearGradient>`;
     return { defs, fill:`<path d="${geom.areaPathD}" fill="url(#${gid})" />` };
   }
@@ -61,10 +64,10 @@ export function renderProfileFill(geom, styleKey, paletteKey, styleParams, defsI
       const op = scaleOpacity(dark * 0.55 * shadeBoost, opacityMult);
       strips.push(`<rect x="${x1.toFixed(2)}" y="${plot.top}" width="${w.toFixed(2)}" height="${plot.h}" fill="black" opacity="${op.toFixed(3)}" />`);
     }
-    const fillBase = `<path d="${geom.areaPathD}" fill="${pal.mid}" opacity="${scaleOpacity(0.30 * opScale, opacityMult).toFixed(3)}"/>`;
+    const fillBase = `<path d="${geom.areaPathD}" fill="${pal.fillGradient?.[0] || pal.mid}" opacity="${scaleOpacity(0.30 * opScale * fillOpacity, opacityMult).toFixed(3)}"/>`;
     const overlay = `<g clip-path="url(#clip-${defsId})">${strips.join("")}</g>`;
     return { defs:"", fill:`<g>${fillBase}${overlay}</g>` };
   }
 
-  return { defs:"", fill:`<path d="${geom.areaPathD}" fill="${pal.mid}" opacity="0.35"/>` };
+  return { defs:"", fill:`<path d="${geom.areaPathD}" fill="${pal.fillGradient?.[0] || pal.mid}" opacity="0.35"/>` };
 }

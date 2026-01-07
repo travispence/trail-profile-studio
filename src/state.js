@@ -3,6 +3,7 @@ import { activeLang, resolveInitialLang, setActiveLang } from "./core/utils.js";
 
 export const state = {
   gpx: { profile:null, stats:null, filename:null },
+  annotations: { raceDays: [], aidStations: [] },
   i18n: { lang: "en" },
   profile: {
     width: 0,
@@ -27,6 +28,7 @@ export const state = {
   },
   dbg: { show:false },
   raf: { id:null, last:0 },
+  export: { active:false, prevSize:null },
   lastSvg: "",
   lastSize: {w:0, h:0}
 };

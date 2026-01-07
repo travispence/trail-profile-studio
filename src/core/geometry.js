@@ -71,18 +71,20 @@ export function computeElevationGain(profile){
   return {up, down};
 }
 
-export function buildStatsGroups(stats){
+export function buildStatsGroups(stats, units = {distanceUnit:"km", distanceFactor:1, elevationUnit:"m", elevationFactor:1}){
   const min = Math.round(stats.minEle);
   const max = Math.round(stats.maxEle);
-  const range = `${min}\u2013${max} m`;
-  const gainUp = Math.round(stats.gainUp);
-  const gainDown = Math.round(stats.gainDown);
-  const km = stats.totalKm.toFixed(1);
-  const gainPerKm = stats.totalKm > 0 ? Math.round(stats.gainUp / stats.totalKm) : null;
+  const minDisplay = Math.round(min * units.elevationFactor);
+  const maxDisplay = Math.round(max * units.elevationFactor);
+  const range = `${minDisplay}\u2013${maxDisplay} ${units.elevationUnit}`;
+  const gainUp = Math.round(stats.gainUp * units.elevationFactor);
+  const gainDown = Math.round(stats.gainDown * units.elevationFactor);
+  const distDisplay = (stats.totalKm * units.distanceFactor).toFixed(1);
+  const gainPerDist = stats.totalKm > 0 ? Math.round((stats.gainUp * units.elevationFactor) / (stats.totalKm * units.distanceFactor)) : null;
   return {
     distance: {
       label: t("stats.distance"),
-      primary: `${km} km`
+      primary: `${distDisplay} ${units.distanceUnit}`
     },
     elevation: {
       label: t("stats.elevationRange"),
@@ -90,8 +92,8 @@ export function buildStatsGroups(stats){
     },
     climb: {
       label: t("stats.climb"),
-      secondaryLines: [`\u2191 ${gainUp} m`, `\u2193 ${gainDown} m`],
-      derived: gainPerKm ? `\u2248 ${gainPerKm} m/km` : ""
+      secondaryLines: [`\u2191 ${gainUp} ${units.elevationUnit}`, `\u2193 ${gainDown} ${units.elevationUnit}`],
+      derived: gainPerDist ? `\u2248 ${gainPerDist} ${units.elevationUnit}/${units.distanceUnit}` : ""
     }
   };
 }
@@ -119,13 +121,14 @@ export function computeStatsHeight(layout, settings, groups){
   return Math.ceil(settings.padY * 2 + Math.max(distanceH, elevationH, climbH));
 }
 
-export function resolveHeaderText(header, stats, filename){
+export function resolveHeaderText(header, stats, filename, units = {distanceUnit:"km", distanceFactor:1}){
   const out = {...header};
   if(!out.title){
     out.title = filename ? filename.replace(/\.gpx$/i, "") : t("header.defaultTitle");
   }
   if(!out.subtitle){
-    out.subtitle = stats ? t("header.defaultSubtitle", {distance: stats.totalKm.toFixed(1)}) : t("header.defaultSubtitleFallback");
+    const dist = stats ? (stats.totalKm * units.distanceFactor).toFixed(1) : "";
+    out.subtitle = stats ? t("header.defaultSubtitle", {distance: dist, unit: units.distanceUnit}) : t("header.defaultSubtitleFallback");
   }
   return out;
 }

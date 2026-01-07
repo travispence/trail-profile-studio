@@ -3,6 +3,7 @@ import { state } from "../state.js";
 import { composeSVG } from "./compose.js";
 import { buildRenderContext } from "./context.js";
 import { startLightAnim, stopLightAnim } from "../ui/anim.js";
+import { setStatsSummary } from "../ui/kpis.js";
 
 let renderQueued=false;
 export function scheduleRender(){
@@ -32,6 +33,7 @@ export function render(){
     paletteKey: ctx.paletteKey,
     defsId: ctx.defsId,
     gridOn: ctx.gridOn,
+    grid: ctx.grid,
     profileStyle: ctx.profileStyle,
     styleParams: ctx.styleParams,
     underlay: ctx.underlay,
@@ -39,6 +41,7 @@ export function render(){
     modulation: ctx.modulation,
     boundary: ctx.boundary,
     artDirection: ctx.artDirection,
+    annotations: ctx.annotations,
     header: ctx.header,
     statsBox: ctx.statsBox,
     svgSize: ctx.svgSize,
@@ -51,6 +54,8 @@ export function render(){
   state.lastSize = ctx.svgSize;
 
   if(state.dbg.show) el("dbg").textContent = svg;
+
+  setStatsSummary(ctx.statsBox?.stats || null, ctx.units);
 
   if(ctx.profileStyle==="shaded" && ctx.profileStyleAnim.animLight) startLightAnim();
   else stopLightAnim();

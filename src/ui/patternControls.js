@@ -144,4 +144,12 @@ export function updateStyleConditionalUI(){
   const headerOn = !!el("headerOn").checked;
   el("headerTitle").disabled = !headerOn;
   el("headerSubtitle").disabled = !headerOn;
+  const verticalScale = el("verticalScale");
+  const manualMin = el("verticalMin");
+  const manualMax = el("verticalMax");
+  if(verticalScale && manualMin && manualMax){
+    const manual = verticalScale.value === "manual";
+    manualMin.disabled = !manual;
+    manualMax.disabled = !manual;
+  }
 }
