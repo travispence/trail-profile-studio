@@ -18,9 +18,13 @@ export function showErr(msg){
   else { e.style.display="block"; e.textContent=msg; }
 }
 
-export function setStatsSummary(stats, units){
+export function setStatsSummary(stats, units, inlineStatsEnabled){
   const panel = el("statsSummary");
   if(!panel){
+    return;
+  }
+  if(inlineStatsEnabled){
+    panel.style.display = "none";
     return;
   }
   if(!stats){

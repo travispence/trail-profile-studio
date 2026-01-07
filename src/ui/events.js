@@ -118,11 +118,6 @@ function applyPrimaryMappings(){
     el("smoothWin").value = map.win;
   }
 
-  const fillStyle = el("fillStyle")?.value;
-  if(fillStyle){
-    el("style").value = fillStyle === "none" ? "transparent" : fillStyle;
-  }
-
   const lineThickness = el("lineThickness")?.value;
   if(lineThickness && LINE_WEIGHT_MAP[lineThickness] !== undefined){
     const w = LINE_WEIGHT_MAP[lineThickness];
@@ -173,13 +168,6 @@ function syncSimpleControlsFromAdvanced(){
     }
   }
 
-  if(el("style") && el("fillStyle")){
-    const style = el("style").value;
-    if(style === "transparent") el("fillStyle").value = "none";
-    else if(style === "solid") el("fillStyle").value = "solid";
-    else el("fillStyle").value = "gradient";
-  }
-
   if(el("topoLineWeight") && el("lineThickness")){
     const w = +el("topoLineWeight").value || 0.5;
     if(w < 0.4) el("lineThickness").value = "thin";
@@ -203,12 +191,14 @@ function syncSimpleControlsFromAdvanced(){
 }
 
 function getCurrentPresetSettings(){
+  const style = el("style")?.value;
+  const fillStyle = style === "transparent" ? "none" : style;
   return {
     smoothing: el("smoothing")?.value,
     interpolation: el("interpolation")?.value,
     exaggeration: parseFloat(el("exaggeration")?.value || "1"),
     lineThickness: el("lineThickness")?.value,
-    fillStyle: el("fillStyle")?.value,
+    fillStyle,
     patternDensity: el("patternDensity")?.value,
     gridLines: el("gridLines")?.value,
     tickDensity: el("tickDensity")?.value,
@@ -251,7 +241,9 @@ function applyPreset(id){
   if(el("interpolation") && settings.interpolation) el("interpolation").value = settings.interpolation;
   if(el("exaggeration") && settings.exaggeration !== undefined) el("exaggeration").value = settings.exaggeration;
   if(el("lineThickness") && settings.lineThickness) el("lineThickness").value = settings.lineThickness;
-  if(el("fillStyle") && settings.fillStyle) el("fillStyle").value = settings.fillStyle;
+  if(el("style") && settings.fillStyle){
+    el("style").value = settings.fillStyle === "none" ? "transparent" : settings.fillStyle;
+  }
   if(el("patternDensity") && settings.patternDensity) el("patternDensity").value = settings.patternDensity;
   if(el("gridLines") && settings.gridLines) el("gridLines").value = settings.gridLines;
   if(el("tickDensity") && settings.tickDensity) el("tickDensity").value = settings.tickDensity;
@@ -282,20 +274,6 @@ function inferClosestPreset(){
   return best;
 }
 
-function setExportPreviewSize(){
-  const card = el("previewCard");
-  if(!card) return;
-  if(state.export.active){
-    const w = +el("w").value || 0;
-    const h = +el("h").value || 0;
-    card.style.setProperty("--export-w", `${w}px`);
-    card.style.setProperty("--export-h", `${h}px`);
-  }else{
-    card.style.removeProperty("--export-w");
-    card.style.removeProperty("--export-h");
-  }
-}
-
 function applyExportResolution(){
   const res = el("exportResolution")?.value || "custom";
   const map = {
@@ -307,24 +285,6 @@ function applyExportResolution(){
     el("w").value = preset.w;
     el("h").value = preset.h;
   }
-  setExportPreviewSize();
-}
-
-function setExportMode(active){
-  state.export.active = active;
-  document.body.classList.toggle("export-mode", active);
-  if(active){
-    if(!state.export.prevSize){
-      state.export.prevSize = {w: el("w").value, h: el("h").value};
-    }
-    applyExportResolution();
-  }else if(state.export.prevSize){
-    el("w").value = state.export.prevSize.w;
-    el("h").value = state.export.prevSize.h;
-    state.export.prevSize = null;
-  }
-  setExportPreviewSize();
-  scheduleRender();
 }
 
 function bindAccordion(){
@@ -341,6 +301,12 @@ function bindAccordion(){
 
 function toggleDrawer(open){
   document.body.classList.toggle("drawer-open", open);
+}
+
+function triggerExportDownload(){
+  const fmt = el("exportFormat")?.value || "png";
+  if(fmt === "svg") downloadSvg();
+  else downloadPng();
 }
 
 export function bind(){
@@ -390,7 +356,7 @@ export function bind(){
   });
 
   const primaryIds = [
-    "smoothing","interpolation","exaggeration","lineThickness","fillStyle","fillOpacity","patternDensity",
+    "smoothing","interpolation","exaggeration","lineThickness","fillOpacity","patternDensity","palette",
     "gridLines","tickDensity","distanceLabels","verticalScale","verticalMin","verticalMax",
     "raceDays","aidStations","unitSystem"
   ];
@@ -402,19 +368,19 @@ export function bind(){
       applyPrimaryMappings();
       updatePresetStatus();
       setKpis(!!state.gpx.stats, state.gpx.stats);
-      setStatsSummary(state.gpx.stats, null);
+      setStatsSummary(state.gpx.stats, null, !!el("statsBox")?.checked);
       scheduleRender();
     });
     node.addEventListener("change", ()=>{
       applyPrimaryMappings();
       updatePresetStatus();
       setKpis(!!state.gpx.stats, state.gpx.stats);
-      setStatsSummary(state.gpx.stats, null);
+      setStatsSummary(state.gpx.stats, null, !!el("statsBox")?.checked);
       scheduleRender();
     });
   });
 
-  ["w","h","pad","grid","smooth","smoothWin","maxPts","statsBox","statsLayout","statsGap","statsPadX","statsPadY","statsLabelSize","statsSecondarySize","statsPrimarySize","statsColGap","statsRowGap","headerOn","headerTitle","headerSubtitle","style","palette","lightAngle","exag","baseBright","animLight",
+  ["w","h","pad","grid","smooth","smoothWin","maxPts","statsBox","statsLayout","statsGap","statsPadX","statsPadY","statsLabelSize","statsSecondarySize","statsPrimarySize","statsColGap","statsRowGap","headerOn","headerTitle","headerSubtitle","style","lightAngle","exag","baseBright","animLight",
     "profileOpacity","profileOpacityNum","underlayOn","underlayOpacity","underlayPos","underlayBlend","paletteSync","autoBusy","underlayOpaque",
     "modOpacityMode","modOpacityStrength","modOpacityCurve","modDensityMode","modDensityStrength","modWarpMode","modWarpStrength","modWarpQuality",
     "topoIntensity","topoIntensityNum","topoLineWeight","topoLineWeightNum","topoOrganic","topoOrganicNum","autoMap",
@@ -452,7 +418,7 @@ export function bind(){
   const exportToggle = el("exportMode");
   if(exportToggle){
     exportToggle.addEventListener("click", ()=>{
-      setExportMode(!state.export.active);
+      triggerExportDownload();
     });
   }
 
@@ -460,15 +426,6 @@ export function bind(){
   if(exportResolution){
     exportResolution.addEventListener("change", ()=>{
       applyExportResolution();
-      scheduleRender();
-    });
-  }
-
-  const exportBackground = el("exportBackground");
-  if(exportBackground){
-    exportBackground.addEventListener("change", ()=>{
-      el("pngMode").value = exportBackground.value === "transparent" ? "transparent" : "composed";
-      updateStyleConditionalUI();
       scheduleRender();
     });
   }
@@ -484,9 +441,7 @@ export function bind(){
   const exportDownload = el("exportDownload");
   if(exportDownload){
     exportDownload.addEventListener("click", ()=>{
-      const fmt = el("exportFormat")?.value || "png";
-      if(fmt === "svg") downloadSvg();
-      else downloadPng();
+      triggerExportDownload();
     });
   }
 
@@ -505,6 +460,8 @@ export function bind(){
 
   const markPresetCustom = ()=>{
     if(el("sizePreset")?.value) el("sizePreset").value = "";
+    const exportResolution = el("exportResolution");
+    if(exportResolution && exportResolution.value !== "custom") exportResolution.value = "custom";
   };
   el("w").addEventListener("input", markPresetCustom);
   el("h").addEventListener("input", markPresetCustom);

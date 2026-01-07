@@ -55,7 +55,7 @@ export function render(){
 
   if(state.dbg.show) el("dbg").textContent = svg;
 
-  setStatsSummary(ctx.statsBox?.stats || null, ctx.units);
+  setStatsSummary(ctx.statsBox?.stats || null, ctx.units, ctx.statsBox?.enabled);
 
   if(ctx.profileStyle==="shaded" && ctx.profileStyleAnim.animLight) startLightAnim();
   else stopLightAnim();

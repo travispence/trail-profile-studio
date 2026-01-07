@@ -28,7 +28,6 @@ export const state = {
   },
   dbg: { show:false },
   raf: { id:null, last:0 },
-  export: { active:false, prevSize:null },
   lastSvg: "",
   lastSize: {w:0, h:0}
 };
