@@ -16,6 +16,7 @@
         </label>
         <div class="titleField">
           <input id="headerTitle" type="text" value="" data-i18n-placeholder="placeholder.headerTitle" />
+          <input id="headerSubtitle" class="subtitleInput" type="text" value="" data-i18n-placeholder="placeholder.headerSubtitle" />
           <div id="gpxErr" class="err" style="display:none"></div>
         </div>
         <div class="presetField">
@@ -281,9 +282,15 @@
                   <label for="headerOn" style="margin:0" data-i18n="label.includeHeader">Include header</label>
                 </div>
               </div>
-              <div class="control">
-                <label class="has-tip" data-i18n="label.headerSubtitle" data-i18n-tip="tip.headerSubtitle">Subtitle</label>
-                <input id="headerSubtitle" type="text" value="" data-i18n-placeholder="placeholder.headerSubtitle" />
+              <div class="grid2">
+                <div class="control">
+                  <label class="has-tip" data-i18n="label.headerTitle" data-i18n-tip="tip.headerTitle">Title</label>
+                  <input id="headerTitleAdv" type="text" value="" data-i18n-placeholder="placeholder.headerTitle" />
+                </div>
+                <div class="control">
+                  <label class="has-tip" data-i18n="label.headerSubtitle" data-i18n-tip="tip.headerSubtitle">Subtitle</label>
+                  <input id="headerSubtitleAdv" type="text" value="" data-i18n-placeholder="placeholder.headerSubtitle" />
+                </div>
               </div>
             </section>
             <section class="card">

@@ -28,6 +28,7 @@ code{font-family:var(--mono); font-size:11px}
 }
 .topbar-left, .topbar-right{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
 .titleField{display:flex; flex-direction:column; gap:4px; min-width:220px}
+.titleField .subtitleInput{font-size:12px; padding:6px 10px; opacity:0.85}
 .presetField, .unitsField{display:flex; flex-direction:column; gap:4px}
 .inline3{display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center}
 

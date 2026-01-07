@@ -309,11 +309,26 @@ function triggerExportDownload(){
   else downloadPng();
 }
 
+function syncTextPair(primaryId, secondaryId){
+  const primary = el(primaryId);
+  const secondary = el(secondaryId);
+  if(!primary || !secondary) return;
+  if(!secondary.value) secondary.value = primary.value;
+  if(!primary.value) primary.value = secondary.value;
+  const sync = (from, to)=>{
+    to.value = from.value;
+  };
+  primary.addEventListener("input", ()=>sync(primary, secondary));
+  secondary.addEventListener("input", ()=>sync(secondary, primary));
+}
+
 export function bind(){
   bindAccordion();
   syncSimpleControlsFromAdvanced();
   applyPrimaryMappings();
   applyPaletteTokens();
+  syncTextPair("headerTitle", "headerTitleAdv");
+  syncTextPair("headerSubtitle", "headerSubtitleAdv");
 
   const presetSelect = el("presetSelect");
   if(presetSelect){
@@ -380,7 +395,7 @@ export function bind(){
     });
   });
 
-  ["w","h","pad","grid","smooth","smoothWin","maxPts","statsBox","statsLayout","statsGap","statsPadX","statsPadY","statsLabelSize","statsSecondarySize","statsPrimarySize","statsColGap","statsRowGap","headerOn","headerTitle","headerSubtitle","style","lightAngle","exag","baseBright","animLight",
+  ["w","h","pad","grid","smooth","smoothWin","maxPts","statsBox","statsLayout","statsGap","statsPadX","statsPadY","statsLabelSize","statsSecondarySize","statsPrimarySize","statsColGap","statsRowGap","headerOn","headerTitle","headerTitleAdv","headerSubtitle","headerSubtitleAdv","style","lightAngle","exag","baseBright","animLight",
     "profileOpacity","profileOpacityNum","underlayOn","underlayOpacity","underlayPos","underlayBlend","paletteSync","autoBusy","underlayOpaque",
     "modOpacityMode","modOpacityStrength","modOpacityCurve","modDensityMode","modDensityStrength","modWarpMode","modWarpStrength","modWarpQuality",
     "topoIntensity","topoIntensityNum","topoLineWeight","topoLineWeightNum","topoOrganic","topoOrganicNum","autoMap",

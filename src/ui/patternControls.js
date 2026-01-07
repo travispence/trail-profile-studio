@@ -142,8 +142,14 @@ export function updateStyleConditionalUI(){
   const transparent = el("pngMode").value === "transparent";
   el("pngBg").disabled = transparent;
   const headerOn = !!el("headerOn").checked;
-  el("headerTitle").disabled = !headerOn;
-  el("headerSubtitle").disabled = !headerOn;
+  const headerTitle = el("headerTitle");
+  const headerSubtitle = el("headerSubtitle");
+  const headerTitleAdv = el("headerTitleAdv");
+  const headerSubtitleAdv = el("headerSubtitleAdv");
+  if(headerTitle) headerTitle.disabled = !headerOn;
+  if(headerSubtitle) headerSubtitle.disabled = !headerOn;
+  if(headerTitleAdv) headerTitleAdv.disabled = !headerOn;
+  if(headerSubtitleAdv) headerSubtitleAdv.disabled = !headerOn;
   const verticalScale = el("verticalScale");
   const manualMin = el("verticalMin");
   const manualMax = el("verticalMax");
